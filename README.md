@@ -202,6 +202,8 @@ npm run deploy            # = npm run build && wrangler pages deploy dist --proj
 
 Le push sur `main` reste la méthode normale : un déploiement direct remplace la version en ligne jusqu'au prochain push, qui reconstruit depuis `main`.
 
+> Déploiement automatique vérifié par un push réel le 28/12/2026.
+
 ### 5.3. Secrets et variables (tableau de bord → projet → Settings → Variables and Secrets)
 
 | Nom | Type | Obligatoire | Rôle |
