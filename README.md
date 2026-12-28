@@ -180,23 +180,27 @@ npm run db:remote
 
 ### 5.2. Déployer le site
 
-**Option A — déploiement direct depuis votre machine** (le plus rapide) :
+Le projet Cloudflare Pages **`belleview-resto`** est relié au dépôt GitHub **[`elousmane03-source/belleview-resto`](https://github.com/elousmane03-source/belleview-resto)** (branche `main`) : **chaque `git push` sur `main` déclenche automatiquement un build Cloudflare (`npm run build` → `dist/`) puis la mise en ligne** sur https://belleview-resto.pages.dev.
+
+| Réglage Cloudflare Pages | Valeur |
+|---|---|
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | `/` (vide) |
+| Production branch | `main` |
+
+- Suivi : tableau de bord Cloudflare → **Workers & Pages → `belleview-resto` → Deployments** (chaque déploiement indique le commit GitHub, les étapes build/déploiement et leurs journaux).
+- La configuration D1 de `wrangler.toml` (`[[d1_databases]] binding = "DB"`) et les variables `[vars]` sont reprises automatiquement à chaque build ; les secrets (`ADMIN_PIN`, etc.) se règlent une seule fois (§5.3).
+- Pour recréer un projet équivalent : **Workers & Pages → Create → Pages → Connect to Git**, choisir le dépôt (autoriser l'application GitHub « Cloudflare Pages » si demandé), puis reporter les réglages ci-dessus et les secrets.
+
+**Déploiement direct manuel (secours)** — sans passer par Git, si le build automatique est indisponible :
 
 ```powershell
 npm run deploy            # = npm run build && wrangler pages deploy dist --project-name=belleview-resto
 ```
 
-Au premier lancement, répondez `belleview-resto` comme nom de projet (ou créez-le avant : `npx wrangler pages project create belleview-resto --production-branch main`). Le site est publié sur `https://belleview-resto.pages.dev`.
-
-**Option B — via GitHub** (déploiement automatique à chaque `git push`) : poussez ce dossier dans un dépôt GitHub (`.gitignore` exclut `node_modules/`, `dist/`, `.wrangler/`, `.dev.vars`), puis dans le tableau de bord Cloudflare : **Workers & Pages → Create → Pages → Connect to Git** →
-
-| Réglage | Valeur |
-|---|---|
-| Framework preset | None |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-
-La configuration D1 de `wrangler.toml` (`[[d1_databases]] binding = "DB"`) est reprise automatiquement.
+Le push sur `main` reste la méthode normale : un déploiement direct remplace la version en ligne jusqu'au prochain push, qui reconstruit depuis `main`.
 
 ### 5.3. Secrets et variables (tableau de bord → projet → Settings → Variables and Secrets)
 
@@ -273,7 +277,7 @@ Tout est dans `src/data/menu.json` (catégories → `items` avec `id`, `price`, 
 
 ```powershell
 npm run build               # régénère dist/ ET functions/_lib/catalog.js
-npm run deploy              # ou git push (option B)
+git push                    # déploiement automatique (ou npm run deploy en secours)
 ```
 
 Règles :
