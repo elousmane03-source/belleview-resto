@@ -22,7 +22,7 @@
   var PERIOD_LABEL = { today: 'Aujourd’hui', '7d': '7 derniers jours', '30d': '30 derniers jours', all: 'Depuis le début' };
 
   var S = {
-    pin: '',
+    token: '',
     tab: 'orders',
     orders: [],
     known: {},
@@ -46,11 +46,14 @@
   };
 
   /* ---------------- API ---------------- */
-  function getPin() { return S.pin || ssGet('bv_admin_pin') || ''; }
+  // Jeton de session aléatoire délivré par /api/admin/login (valable 12 h, révocable).
+  // Le code d'accès PIN n'est jamais conservé ni renvoyé à chaque requête.
+  var TOKEN_KEY = 'bv_admin_token';
+  function getToken() { return S.token || ssGet(TOKEN_KEY) || ''; }
 
   async function api(path, opts) {
     opts = opts || {};
-    var headers = { 'Accept': 'application/json', 'X-Admin-Pin': getPin() };
+    var headers = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + getToken() };
     if (opts.body) headers['Content-Type'] = 'application/json';
     var res = await fetch(path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store' });
     var data = null;
@@ -91,8 +94,12 @@
 
   function logout(expired, message) {
     stopPolling();
-    ssDel('bv_admin_pin');
-    S.pin = '';
+    var t = getToken();
+    if (t) {
+      try { fetch('/api/admin/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(function () {}); } catch (e) {}
+    }
+    ssDel(TOKEN_KEY);
+    S.token = '';
     S.orders = [];
     showLogin(message || '');
   }
@@ -106,8 +113,8 @@
     try {
       var res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: p }) });
       var data = null; try { data = await res.json(); } catch (e2) {}
-      if (res.ok) {
-        S.pin = p; ssSet('bv_admin_pin', p); input.value = '';
+      if (res.ok && data && data.token) {
+        S.token = data.token; ssSet(TOKEN_KEY, data.token); input.value = '';
         initAudio();
         showApp();
       } else if (res.status === 503) {
@@ -115,6 +122,8 @@
         errEl.hidden = false;
       } else if (res.status === 401) {
         errEl.textContent = 'Code d’accès incorrect.'; errEl.hidden = false; input.select();
+      } else if (res.status === 429) {
+        errEl.textContent = 'Trop d’essais incorrects. Réessayez dans quelques minutes.'; errEl.hidden = false;
       } else {
         errEl.textContent = 'Connexion impossible pour le moment. Réessayez.'; errEl.hidden = false;
       }
@@ -144,7 +153,7 @@
   function stopPolling() { if (S.pollTimer) { clearInterval(S.pollTimer); S.pollTimer = null; } }
 
   async function refreshOrders() {
-    if (S.loading || !getPin()) return;
+    if (S.loading || !getToken()) return;
     S.loading = true;
     try {
       var d = await api('/api/admin/orders?range=' + encodeURIComponent(S.range));
@@ -358,7 +367,7 @@
   /* ---------------- Statistiques ---------------- */
   async function loadStats(silent) {
     var root = $('#statsRoot');
-    if (!root || !getPin()) return;
+    if (!root || !getToken()) return;
     if (!silent) root.innerHTML = '<div class="empty-adm">Chargement des statistiques…</div>';
     try {
       var d = await api('/api/admin/stats?range=' + encodeURIComponent(S.statsRange));
@@ -587,7 +596,7 @@
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {
         S.unseen = 0; updateTitle();
-        if (getPin() && S.tab === 'orders') refreshOrders();
+        if (getToken() && S.tab === 'orders') refreshOrders();
       }
     });
   }
@@ -596,13 +605,14 @@
   async function boot() {
     bind();
     updateSoundBtn();
-    var saved = ssGet('bv_admin_pin');
+    ssDel('bv_admin_pin'); // purge des anciennes versions qui conservaient le PIN en session
+    var saved = ssGet(TOKEN_KEY);
     if (!saved) { showLogin(''); return; }
-    S.pin = saved;
+    S.token = saved;
     try {
-      var res = await fetch('/api/admin/me', { headers: { 'Accept': 'application/json', 'X-Admin-Pin': saved } });
+      var res = await fetch('/api/admin/me', { headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + saved } });
       if (res.ok) { showApp(); }
-      else if (res.status === 401) { S.pin = ''; ssDel('bv_admin_pin'); showLogin(''); }
+      else if (res.status === 401) { S.token = ''; ssDel(TOKEN_KEY); showLogin(''); }
       else { showLogin('Le tableau de bord n’est pas encore activé (code d’accès manquant côté serveur).'); }
     } catch (e) { showLogin('Connexion impossible. Vérifiez votre réseau puis rechargez la page.'); }
   }

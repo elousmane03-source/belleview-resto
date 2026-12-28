@@ -51,7 +51,7 @@ Autres commandes :
 | `npm run preview` | Relance l'aperçu sans reconstruire |
 | `npm run preview:reset` | Remet la base locale à zéro (supprime `.wrangler/preview.sqlite`) |
 | `npm run dev:wrangler` | Variante officielle : `wrangler pages dev dist --port 8788` (nécessite un `wrangler login`, peut être capricieux sous Windows) |
-| `npm run db:local` / `npm run db:remote` | Applique `schema.sql` à la base D1 locale / distante |
+| `npm run db:local` / `npm run db:remote` | Applique `schema.sql` à la base D1 locale / distante (idempotent — à relancer après toute évolution du schéma : `admin_sessions`, `rate_limits`) |
 
 `.dev.vars` (ignoré par git) :
 
@@ -67,7 +67,7 @@ PAYMENT_MODE=demo
 
 ### Côté client (téléphone)
 
-1. Le QR code encode `https://<domaine>/t/<n>` → `dist/t/<n>.html` est pré-rendu avec `window.BV_TABLE = n`.
+1. Le QR code encode `https://<domaine>/t/<n>` → `dist/t/<n>.html` est pré-rendu avec `data-table="n"` sur `<body>` (lu par `app.js` ; aucun script inline, compatible CSP stricte).
 2. La carte est **pré-rendue** (85 articles, 13 catégories) pour un affichage immédiat ; `app.js` prend le relais pour la recherche (sans accents, sans casse, `œ` = `oe`, pluriels, mots dans n’importe quel ordre ; le nom du plat passe avant sa description, et le résultat s’affiche directement sous la barre de recherche), les filtres par catégorie, le panier (`localStorage`), la bascule FR/EN.
 3. Panier → **Finaliser ma commande** : prénom facultatif, note cuisine, mode de règlement (en ligne ou sur place).
 4. À l'envoi : `POST /api/orders`. **Les prix et les noms sont toujours recalculés côté serveur** à partir de `functions/_lib/catalog.js` (le panier client n'est jamais cru).
@@ -97,7 +97,7 @@ Deux applications installables, servies par le même site :
 
 ### Côté caisse / propriétaire (`/admin.html`)
 
-- **Connexion** : code PIN (`ADMIN_PIN`), vérifié côté serveur (comparaison à temps constant, délai de 350 ms, 8 essais ratés → blocage 5 min par IP). Le PIN est gardé dans `sessionStorage`. Sans `ADMIN_PIN`, l'espace admin renvoie 503 (`admin_disabled`).
+- **Connexion** : code PIN (`ADMIN_PIN`), vérifié **une seule fois** côté serveur (comparaison à temps constant, délai de 400 ms). Anti-bruteforce partagé en base D1 : **5 essais ratés / 15 min / IP** et **30 essais ratés / 15 min au total** → réponse `429 too_many_attempts` avec `Retry-After`. En cas de succès, le serveur délivre un **jeton de session aléatoire** (256 bits) dont seule l'empreinte SHA-256 est stockée (`admin_sessions`), valable **12 h** ; il est gardé dans `sessionStorage` (`bv_admin_token`) et envoyé en `Authorization: Bearer …`. Le PIN n'est jamais conservé ni renvoyé dans le navigateur ; la déconnexion révoque le jeton côté serveur. Sans `ADMIN_PIN`, l'espace admin renvoie 503 (`admin_disabled`). La réponse de connexion indique `weak_pin: true` si `ADMIN_PIN` fait moins de 10 caractères ou est répétitif (à changer).
 - **Commandes** : liste triée (nouvelles / en préparation d'abord), filtres par statut, période (aujourd'hui / 7 jours / tout). Sondage automatique toutes les 4 s. Toute nouvelle commande détectée déclenche :
   - un **carillon WebAudio** (3 notes, bouton « Son » pour couper),
   - un **toast** « Nouvelle commande — Table X » avec bouton *Voir*,
@@ -111,20 +111,21 @@ Deux applications installables, servies par le même site :
 | Méthode & route | Accès | Description |
 |---|---|---|
 | `GET /api/config` | public | `{ payment_mode, wave, orange, demo, currency }` — `wave`/`orange` vrais seulement si le mode live est actif **et** la clé correspondante existe |
-| `POST /api/orders` | public | Crée la commande (table 1–200, ≤ 40 lignes, quantité 1–20 par article, ≤ 80 articles, 25 commandes/min/IP). Renvoie `{ ok, ref, table, total, … }` |
-| `GET /api/orders/:ref` | public | Suivi : statut, paiement, lignes |
-| `POST /api/orders/:ref/pay` | public | Ouvre le paiement Wave / Orange Money (live) ou renvoie la page de démo. `400 method_unavailable` en live si le moyen n'est pas configuré |
-| `POST /api/orders/:ref/pay/verify` | public | Vérifie la session Wave auprès de Wave et met à jour le paiement |
+| `POST /api/orders` | public | Crée la commande (table 1–200, ≤ 40 lignes, quantité 1–20 par article, ≤ 80 articles, corps ≤ 40 Ko, **30 commandes/min/IP** en D1 partagé). Renvoie `{ ok, ref, table, total, … }` |
+| `GET /api/orders/:ref` | public | Suivi : statut, paiement, lignes (limité à 180 requêtes/min/IP) |
+| `POST /api/orders/:ref/pay` | public | Ouvre le paiement Wave / Orange Money (live) ou renvoie la page de démo. `400 method_unavailable` en live si le moyen n'est pas configuré (limité à 90/min/IP) |
+| `POST /api/orders/:ref/pay/verify` | public | Vérifie la session Wave auprès de Wave et met à jour le paiement (contrôle référence client + montant + devise XOF) |
 | `POST /api/orders/:ref/demo-confirm` / `demo-cancel` | public (démo uniquement) | Simule un paiement réussi / échoué. **403 `live_mode` en mode live** |
-| `POST /api/pay/wave` | webhook | Webhook Wave : signature `Wave-Signature: t=…,v1=HMAC-SHA256(secret, "t.corps")` si `WAVE_WEBHOOK_SECRET` est défini, puis **re-vérification de la session via l'API Wave** (le contenu du webhook n'est jamais cru) |
-| `POST /api/pay/om-callback` | webhook | Notification Orange Money (`notif_url`) : JSON ou formulaire ; contrôle `order_id`, jeton (`notif_token`/`pay_token`) et montant |
-| `POST /api/admin/login` | PIN | Vérifie le PIN |
-| `GET /api/admin/me` | PIN | Vérifie la session |
-| `GET /api/admin/orders?range=today\|7d\|all` | PIN | 100 dernières commandes (actives d'abord) + lignes |
-| `PATCH /api/admin/orders/:id` | PIN | `{ status }` et/ou `{ payment_status }` |
-| `GET /api/admin/stats?range=today\|7d\|30d\|all` | PIN | Totaux, paiements, top articles, chiffre d'affaires par jour |
+| `POST /api/pay/wave` | webhook | Webhook Wave : signature `Wave-Signature: t=…,v1=HMAC-SHA256(secret, "t.corps")` si `WAVE_WEBHOOK_SECRET` est défini, puis **re-vérification de la session via l'API Wave** et contrôle référence client + montant + devise (le contenu du webhook n'est jamais cru) |
+| `POST /api/pay/om-callback` | webhook | Notification Orange Money (`notif_url`) : JSON ou formulaire ; contrôle `order_id`, jeton (`notif_token`/`pay_token`, empreintes SHA-256 stockées) et montant |
+| `POST /api/admin/login` | public (limitée) | Vérifie le PIN → `{ token, expires_at, weak_pin }`. 5 échecs/15 min/IP et 30/15 min au total → `429` |
+| `POST /api/admin/logout` | jeton | Révoque le jeton de session courant |
+| `GET /api/admin/me` | jeton | Vérifie la session |
+| `GET /api/admin/orders?range=today\|7d\|all` | jeton | 100 dernières commandes (actives d'abord) + lignes |
+| `PATCH /api/admin/orders/:id` | jeton | `{ status }` et/ou `{ payment_status }` |
+| `GET /api/admin/stats?range=today\|7d\|30d\|all` | jeton | Totaux, paiements, top articles, chiffre d'affaires par jour |
 
-En-tête d'admin : `X-Admin-Pin: <PIN>`. Les références de commande ont la forme `BV-AAMMJJ-XXXX` (ex. `BV-261225-7K3M`).
+En-tête d'admin : `Authorization: Bearer <jeton de session>` (obtenu via `/api/admin/login`). Les références de commande ont la forme `BV-AAMMJJ-XXXXXX` : 6 caractères aléatoires (alphabet de 31 caractères, générés avec rejet pour une distribution uniforme, soit ≈ 887 millions de combinaisons par jour ; ex. `BV-261228-7K3M9Q`). Les anciennes références à 4 caractères restent valides. Toutes les réponses API sont en `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Frame-Options: DENY` et `Content-Security-Policy: default-src 'none'`.
 
 ---
 
@@ -142,7 +143,7 @@ belleview-resto/
 │  ├─ data/menu.json        LA source de la carte (13 catégories, 85 articles, FR/EN, photos)
 │  ├─ data/site.json        nom, téléphone, adresse, URL publique (canonical / sitemap)
 │  ├─ data/tables.json      { first: 1, last: 20, max: 200 } → pages /t/N pré-rendues et TABLE_MAX
-│  └─ assets/               css (main.css, admin.css), js (i18n, app, track, admin, pwa, vendor/qrcode), img (dont icônes PWA), fonts
+│  └─ assets/               css (main.css, admin.css), js (i18n, app, track, admin, pwa, 404, vendor/qrcode), img (dont icônes PWA), fonts
 ├─ scripts/
 │  ├─ build.mjs             build statique → dist/ (+ manifest.webmanifest, admin.webmanifest, _headers, cache-busting ?v=)
 │  ├─ preview.mjs           serveur local (fichiers + routeur Functions réel + D1 node:sqlite)
@@ -151,7 +152,7 @@ belleview-resto/
 ├─ functions/
 │  ├─ api/[[route]].js      routeur unique /api/*
 │  └─ _lib/catalog.js       GÉNÉRÉ par le build : prix + noms côté serveur
-├─ schema.sql               tables D1 (orders, order_items) + index
+├─ schema.sql               tables D1 (orders, order_items, admin_sessions, rate_limits) + index
 ├─ wrangler.toml            config Cloudflare Pages + binding D1 « DB »
 ├─ .dev.vars.example        modèle de variables locales (.dev.vars ignoré par git)
 └─ package.json
@@ -208,7 +209,7 @@ Le push sur `main` reste la méthode normale : un déploiement direct remplace l
 
 | Nom | Type | Obligatoire | Rôle |
 |---|---|---|---|
-| `ADMIN_PIN` | Secret | **Oui** | Code d'accès du tableau de bord (choisissez 6 chiffres ou plus, pas `1234`) |
+| `ADMIN_PIN` | Secret | **Oui** | Code d'accès du tableau de bord — choisissez **10 caractères ou plus**, pas `1234` ni une suite répétitive |
 | `PAYMENT_MODE` | Variable | Non (défaut `demo`) | `demo` = paiement simulé · `live` = appels réels Wave / Orange Money |
 | `WAVE_API_KEY` | Secret | Mode live Wave | Clé API Wave Checkout (Bearer) |
 | `WAVE_WEBHOOK_SECRET` | Secret | Recommandé | Secret de signature des webhooks Wave (si absent, le webhook accepte l'appel mais re-vérifie toujours la session) |
@@ -260,7 +261,7 @@ Ce que fait le code :
 - **URL de base** : `WAVE_API_BASE` / `OM_API_BASE` permettent de basculer entre préproduction et production sans redéployer le code.
 - **Mode mixte** : avec `PAYMENT_MODE=live`, seuls les moyens dont les clés sont complètes sont proposés ; les autres sont grisés (« Bientôt disponible ») et refusés côté serveur. Sans aucune clé, seul « Payer sur place » reste possible. Pour repasser en démo : `PAYMENT_MODE=demo` (ou supprimez la variable).
 - **Bascule démo → live** : une commande créée en démo avec un paiement « en attente » n'a pas de session réelle ; le client peut relancer le paiement depuis `/merci.html` une fois le mode live actif.
-- **Sécurité** : les simulateurs `demo-confirm` / `demo-cancel` répondent `403 live_mode` dès que `PAYMENT_MODE=live`, et les webhooks sont ignorés si les clés correspondantes ne sont pas configurées.
+- **Sécurité** : les simulateurs `demo-confirm` / `demo-cancel` répondent `403 live_mode` dès que `PAYMENT_MODE=live`, et les webhooks sont ignorés si les clés correspondantes ne sont pas configurées. Les jetons Orange Money (`pay_token`, `notif_token`) ne sont stockés qu'en empreinte SHA-256 dans `orders.payment_ref` ; côté Wave, une session n'est validée que si elle est payée, rattachée à la commande (`client_reference`) et du bon montant en XOF. Une commande annulée n'est jamais encaissée par webhook, et `markPaid` n'écrase jamais un paiement déjà `paid` (idempotence).
 
 ---
 
@@ -297,7 +298,7 @@ Règles :
 |---|---|
 | `npm run dev` : port occupé | `node scripts/preview.mjs --port 8789` (ou `$env:PORT=8789`) |
 | `/admin.html` : « L'espace de gestion n'est pas encore activé » | `ADMIN_PIN` absent : ajoutez-le dans `.dev.vars` (local) ou en secret Cloudflare (en ligne) |
-| Code PIN refusé | Vérifiez `ADMIN_PIN` (sans guillemets ni espaces dans `.dev.vars`) ; après 8 erreurs, attendez 5 min |
+| Code PIN refusé / « Trop d'essais » | Vérifiez `ADMIN_PIN` (sans guillemets ni espaces dans `.dev.vars`) ; après 5 erreurs en 15 min (ou 30 au total toutes IP confondues), attendez la fin de la fenêtre (`Retry-After`) |
 | Paiement en ligne grisé | En mode live, la clé du moyen n'est pas complète. Ajoutez les secrets ou repassez `PAYMENT_MODE=demo` |
 | « Le paiement en ligne est momentanément indisponible » | Wave / Orange ont refusé la création de session (clé, URL de base, compte) : voir les logs Functions (`npx wrangler pages deployment tail`) |
 | Une commande reste « Paiement en attente » | Wave : le client n'a pas terminé, ou le retour n'a pas eu lieu — le webhook (ou « Vérifier » via rechargement de `/merci.html`) confirme ; Orange Money : callback non reçu (vérifiez `notif_url` côté Orange) — la caisse peut toujours marquer « Encaissé » |
@@ -309,12 +310,15 @@ Règles :
 
 ## 10. Sécurité & bonnes pratiques
 
-- **CSP** (`_headers`) : `default-src 'self'`, scripts et styles limités à l'origine (les styles inline sont autorisés pour les attributs dynamiques), `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`. `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`.
-- `/admin.html` : `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`, `noindex` dans la page, exclu de `robots.txt`.
-- **Prix et noms serveur** : le panier client ne transmet que `{ id, qty }`.
-- **Anti-abus** : 25 commandes/min/IP (mémoire d'isolat), quantités et lignes bornées, textes nettoyés et tronqués, 8 essais de PIN / 5 min / IP.
-- **Webhooks** : Wave re-vérifié par API ; Orange Money par jeton de notification + montant ; aucune confiance au seul contenu entrant.
-- **Ne committez jamais** `.dev.vars` ni de vraies clés (déjà dans `.gitignore`).
+- **CSP stricte** (`dist/_headers`, générée par `scripts/build.mjs`) : `default-src 'self'` ; `script-src 'self' 'sha256-…'` — **aucun script inline exécutable** (tous les scripts sont des fichiers externes ; seul le bloc de données JSON-LD est autorisé par son empreinte SHA-256) ; `style-src 'self' 'unsafe-inline'` (attributs `style` dynamiques), `img-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`, `worker-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`. Également : `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra, micro, géoloc, paiement, USB désactivés), `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Strict-Transport-Security: max-age=31536000`.
+- **API sans CORS** : aucune en-tête `Access-Control-Allow-Origin` ; réponses API en `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Content-Security-Policy: default-src 'none'`.
+- **Pages sensibles** : `/admin`, `/merci`, `/paiement` en `X-Robots-Tag: noindex, nofollow` + `Cache-Control: no-store`, exclus de `robots.txt`.
+- **Authentification admin** : PIN vérifié uniquement à la connexion (comparaison à temps constant, délai de 400 ms) → jeton de session aléatoire 256 bits, stocké **haché (SHA-256)** dans `admin_sessions` (12 h), révocable à la déconnexion ; jamais de PIN en `sessionStorage` ni dans les requêtes suivantes. Anti-bruteforce **partagé en D1** : 5 échecs / 15 min / IP + plafond global 30 / 15 min (protège contre les attaques distribuées sur plusieurs isolates Cloudflare).
+- **Anti-abus** : 30 commandes/min/IP (compteur D1 partagé), 180 lectures de commande/min/IP, 90 opérations de paiement/min/IP, 240 webhooks/min/IP ; quantités, lignes, longueur des textes et taille des corps HTTP (lecture en flux, 40 Ko max pour une commande, 2 Ko pour les autres routes) bornées ; caractères de contrôle retirés ; `decodeURIComponent` protégé (400 au lieu de 500).
+- **RNG** : références de commande à 6 caractères tirées par `crypto.getRandomValues` avec rejet des valeurs biaisées ; identifiants de commande en UUID v4 ; jetons de session en base64url (32 octets aléatoires).
+- **Prix et noms serveur** : le panier client ne transmet que `{ id, qty }` ; tout prix ou nom client est ignoré. Les identifiants d'URL (référence, UUID de commande) sont validés par expression régulière stricte.
+- **Paiements** : webhooks ignorés si le moyen n'est pas configuré ou en mode démo ; Wave : signature HMAC optionnelle (horodatage ± 10 min) puis **re-vérification obligatoire par l'API Wave** avec contrôle référence client + montant + devise ; Orange Money : contrôle de l'empreinte SHA-256 du jeton de notification + montant, réponse d'acquittement `{"status":200,"message":"success"}` ; une commande annulée ou déjà payée n'est jamais modifiée (idempotence).
+- **Secrets** : ne committez jamais `.dev.vars` ni de vraies clés (déjà dans `.gitignore`) ; seuls des secrets Cloudflare (`Secret`) sont utilisés en production. Le PIN affiché dans ce dépôt (`1234` dans `.dev.vars.example`) est un exemple local à ne pas réutiliser en ligne.
 - Les fonctions utilisent `console.error` pour les incidents de paiement : consultez-les dans Cloudflare → Workers & Pages → projet → Logs (Real-time logs).
 
 ---

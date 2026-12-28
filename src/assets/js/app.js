@@ -20,7 +20,7 @@
 
   var state = {
     lang: 'fr',
-    table: Number(window.BV_TABLE) || null,
+    table: Number(document.body && document.body.getAttribute('data-table')) || Number(window.BV_TABLE) || null,
     cart: {},
     note: '',
     filter: { cat: 'all', q: '' },

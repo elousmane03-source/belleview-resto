@@ -66,7 +66,7 @@ fs.mkdirSync(dist, { recursive: true });
 copyDirFiles(path.join(src, 'assets', 'img'), 'assets/img');
 copyDirFiles(path.join(src, 'assets', 'fonts'), 'assets/fonts');
 copyDirFiles(path.join(src, 'assets', 'css'), 'assets/css', ['.css']);
-for (const f of ['i18n.js', 'app.js', 'track.js', 'admin.js', 'pwa.js']) copyFile(path.join(src, 'assets', 'js', f), 'assets/js/' + f);
+for (const f of ['i18n.js', 'app.js', 'track.js', 'admin.js', 'pwa.js', '404.js']) copyFile(path.join(src, 'assets', 'js', f), 'assets/js/' + f);
 copyFile(path.join(src, 'assets', 'js', 'vendor', 'qrcode.js'), 'assets/js/vendor/qrcode.js');
 copyFile(path.join(src, 'sw.js'), 'sw.js');
 
@@ -236,7 +236,7 @@ function menuPage(table) {
     CANONICAL: esc(canonical),
     ORIGIN: esc(ORIGIN),
     JSONLD,
-    TABLE_SCRIPT: '<script>window.BV_TABLE=' + (table ? String(table) : 'null') + ';</script>',
+    TABLE: table ? String(table) : '',
     PRERENDER,
     YEAR: String(YEAR),
   });
@@ -321,13 +321,34 @@ for (let n = TABLE_FIRST; n <= TABLE_LAST; n++) {
 }
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  ' + urls.join('\n  ') + '\n</urlset>\n');
 
+// CSP stricte : aucun script inline exécutable (les scripts sont externes et servis par le site).
+// Seul le bloc de données JSON-LD (application/ld+json, non exécuté) est autorisé par son empreinte SHA-256.
+const JSONLD_HASH = crypto.createHash('sha256').update(JSONLD, 'utf8').digest('base64');
+const CSP = [
+  "default-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'sha256-" + JSONLD_HASH + "'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "worker-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 write('_headers', `# En-têtes de sécurité et de cache (Cloudflare Pages)
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: ${CSP}
 
 /admin.html
   X-Robots-Tag: noindex, nofollow

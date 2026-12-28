@@ -37,3 +37,24 @@ CREATE INDEX IF NOT EXISTS idx_orders_created ON orders (created_at);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
 CREATE INDEX IF NOT EXISTS idx_orders_payment_ref ON orders (payment_ref);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items (order_id);
+
+-- Sessions du tableau de bord : le PIN n'est plus envoyé à chaque requête.
+-- Seul le SHA-256 du jeton de session (aléatoire, 256 bits) est stocké ; durée de vie 12 h.
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token_hash  TEXT PRIMARY KEY,
+  created_at  INTEGER NOT NULL,                 -- epoch (secondes)
+  expires_at  INTEGER NOT NULL,                 -- epoch (secondes)
+  ip          TEXT,
+  ua          TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires ON admin_sessions (expires_at);
+
+-- Limitation de débit partagée entre tous les isolates (connexions admin, création de commandes).
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key       TEXT PRIMARY KEY,
+  count     INTEGER NOT NULL DEFAULT 0,
+  reset_at  INTEGER NOT NULL                    -- epoch (secondes)
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limits_reset ON rate_limits (reset_at);
