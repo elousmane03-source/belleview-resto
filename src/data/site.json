@@ -1,0 +1,18 @@
+{
+  "name": "BelleView",
+  "suffix": "Resto",
+  "tagline": { "fr": "Brunch · Piscine · Plage", "en": "Brunch · Pool · Beach" },
+  "url": "https://belleview-resto.pages.dev",
+  "phone": "+221 78 431 99 99",
+  "phoneHref": "+221784319999",
+  "whatsapp": "221784319999",
+  "hoursShort": { "fr": "Tous les jours · 10h – 19h", "en": "Every day · 10am – 7pm" },
+  "address": { "fr": "Sendou, Petite Côte — Dakar, Sénégal", "en": "Sendou, Petite Côte — Dakar, Senegal" },
+  "addressShort": { "fr": "Sendou, Petite Côte — Dakar", "en": "Sendou, Petite Côte — Dakar" },
+  "plusCode": "MR54+PRV",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=BelleView+Sendou+Dakar",
+  "mapsEmbed": "https://www.google.com/maps?q=BelleView%20Sendou%20Dakar&output=embed",
+  "rating": { "value": 4.5, "count": 10 },
+  "currency": "FCFA",
+  "menuUpdated": "Décembre 2026"
+}

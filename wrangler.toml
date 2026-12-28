@@ -1,0 +1,34 @@
+# BelleView Resto — configuration Cloudflare Pages + D1
+# Docs : https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+
+name = "belleview-resto"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
+
+# Base D1 : créez-la avec `npx wrangler d1 create belleview-resto-db`
+# puis remplacez database_id par l'identifiant renvoyé (ou par la variable d'environnement
+# CLOUDFLARE_DATABASE_ID si vous utilisez le tableau de bord Cloudflare).
+[[d1_databases]]
+binding = "DB"
+database_name = "belleview-resto-db"
+database_id = "85015d1f-d764-44ad-bb9b-0d100ae6a353"
+
+[vars]
+# "demo" = paiement en ligne simulé (page /paiement.html clairement marquée « démo »).
+# "live" = appelle réellement Wave et/ou Orange Money (uniquement pour les moyens dont les clés sont définies).
+PAYMENT_MODE = "demo"
+# Facultatif : origine publique utilisée pour les URLs de retour Wave / Orange Money.
+# Par défaut : l'origine de la requête (domaine réel du site).
+# SITE_URL = "https://belleview-resto.pages.dev"
+
+# Secrets à définir avec `npx wrangler pages secret put <NOM> --project-name belleview-resto`
+# (ou dans le tableau de bord : Workers & Pages → belleview-resto → Settings → Variables and Secrets) :
+#   ADMIN_PIN              code d'accès du tableau de bord /admin.html (obligatoire pour l'admin)
+#   WAVE_API_KEY           clé API Wave (Checkout)
+#   WAVE_WEBHOOK_SECRET    secret de signature des webhooks Wave (facultatif mais recommandé)
+#   OM_CONSUMER_KEY        Orange Money SN — consumer key
+#   OM_CONSUMER_SECRET     Orange Money SN — consumer secret
+#   OM_MERCHANT_KEY        Orange Money SN — merchant key
+# Variables facultatives (valeurs par défaut entre parenthèses) :
+#   WAVE_API_BASE          (https://api.wave.com)
+#   OM_API_BASE            (https://api.orange.com)

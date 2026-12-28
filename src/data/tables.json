@@ -1,0 +1,6 @@
+{
+  "first": 1,
+  "last": 20,
+  "max": 200,
+  "note": "Tables pré-rendues (/t/1 … /t/20) et proposées par défaut dans le générateur de QR codes. Le serveur accepte les tables 1 à 200 ; ajustez « last » puis relancez le build si la salle compte plus de tables."
+}

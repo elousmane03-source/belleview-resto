@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17120e">
+  <title>Tableau de bord — BelleView Resto</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/admin.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BelleView Admin">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin">
+
+  <main class="login" id="loginView">
+    <form class="login-card" id="loginForm" novalidate>
+      <span class="login-sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="4" fill="#3a2406"/><path d="M4 16c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0M6.5 19.5c1.6-1.1 3.1-1.1 4.7 0s3.1 1.1 4.7 0" stroke="#3a2406" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <p class="login-eyebrow">BelleView Resto · Sendou</p>
+      <h1>Tableau de bord</h1>
+      <p class="login-lead">Commandes en direct, caisse, statistiques et QR codes des tables. Accès réservé à l’équipe.</p>
+      <label for="pin">Code d’accès</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" required>
+      <p class="login-error" id="loginError" role="alert" hidden></p>
+      <button class="abtn abtn--primary abtn--block" id="loginBtn" type="submit">Se connecter</button>
+      <button class="abtn abtn--soft abtn--block install-login" type="button" data-install-app hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2"/></svg>
+        Installer l’application
+      </button>
+      <p class="login-foot">Pas de code ? Contactez l’administrateur du site · <a href="/">Voir la carte</a></p>
+    </form>
+  </main>
+
+  <div class="adm" id="appView" hidden>
+    <header class="adm-top">
+      <div class="adm-top-in">
+        <a class="adm-brand" href="/admin.html">BelleView <em>Resto</em><span>Tableau de bord</span></a>
+        <div class="adm-top-actions">
+          <span class="live-pill" id="livePill" title="Mise à jour automatique des commandes"><i></i> <span id="liveText">En direct</span></span>
+          <button class="abtn abtn--icon" id="soundBtn" type="button" aria-pressed="true" title="Son des nouvelles commandes">🔔 Son</button>
+          <button class="abtn abtn--icon" id="refreshBtn" type="button" title="Rafraîchir maintenant">↻ Actualiser</button>
+          <button class="abtn abtn--icon abtn--gold" type="button" data-install-app hidden title="Installer le tableau de bord sur l’écran d’accueil (téléphone, tablette, ordinateur)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2"/></svg>
+            Installer
+          </button>
+          <button class="abtn abtn--ghost-light" id="logoutBtn" type="button">Quitter</button>
+        </div>
+      </div>
+      <nav class="adm-tabs" id="admTabs" aria-label="Sections du tableau de bord">
+        <button class="adm-tab is-active" data-tab="orders" type="button">Commandes <b id="tabNewBadge" hidden>0</b></button>
+        <button class="adm-tab" data-tab="stats" type="button">Statistiques</button>
+        <button class="adm-tab" data-tab="qr" type="button">Tables &amp; QR codes</button>
+      </nav>
+    </header>
+
+    <main class="adm-main">
+      <section class="adm-panel" id="panel-orders" aria-label="Commandes">
+        <div class="kpis" id="ordersKpis"></div>
+        <div class="orders-bar">
+          <div class="filters" id="orderFilters" role="group" aria-label="Filtrer les commandes">
+            <button class="filter is-active" data-status="all" type="button">Toutes</button>
+            <button class="filter" data-status="new" type="button">Nouvelles</button>
+            <button class="filter" data-status="preparing" type="button">En préparation</button>
+            <button class="filter" data-status="served" type="button">Servies</button>
+            <button class="filter" data-status="cancelled" type="button">Annulées</button>
+          </div>
+          <select id="orderRange" class="asel" aria-label="Période affichée">
+            <option value="today">Aujourd’hui</option>
+            <option value="7d">7 derniers jours</option>
+            <option value="all">Tout l’historique</option>
+          </select>
+        </div>
+        <div class="orders" id="ordersList"></div>
+        <div class="empty-adm" id="ordersEmpty" hidden><strong>Aucune commande pour le moment</strong>Les commandes passées depuis les tables apparaîtront ici automatiquement, avec un signal sonore.</div>
+      </section>
+
+      <section class="adm-panel" id="panel-stats" aria-label="Statistiques" hidden>
+        <div class="orders-bar">
+          <h2 class="panel-title">Statistiques</h2>
+          <div class="seg" id="statsRange" role="group" aria-label="Période des statistiques">
+            <button data-range="today" class="is-active" type="button">Aujourd’hui</button>
+            <button data-range="7d" type="button">7 jours</button>
+            <button data-range="30d" type="button">30 jours</button>
+            <button data-range="all" type="button">Tout</button>
+          </div>
+        </div>
+        <div id="statsRoot"><div class="empty-adm">Chargement des statistiques…</div></div>
+      </section>
+
+      <section class="adm-panel" id="panel-qr" aria-label="Tables et QR codes" hidden>
+        <div class="qr-tools no-print">
+          <h2 class="panel-title">QR codes des tables</h2>
+          <p class="panel-lead">Chaque QR code ouvre la carte avec le numéro de table déjà renseigné. Le client commande, la caisse reçoit la commande et le numéro de table, puis le client règle par Wave, Orange Money ou sur place.</p>
+          <div class="qr-form">
+            <label>Adresse du site (domaine) <input id="qrBase" type="url" placeholder="https://belleview-resto.pages.dev" autocomplete="off" spellcheck="false"></label>
+            <label>Tables <span class="qr-range"><input id="qrFrom" type="number" min="1" max="200" value="1" aria-label="Première table"> à <input id="qrTo" type="number" min="1" max="200" value="20" aria-label="Dernière table"></span></label>
+            <button class="abtn abtn--primary" id="qrGenerate" type="button">Générer les QR codes</button>
+            <button class="abtn abtn--dark" id="qrPrint" type="button">Imprimer</button>
+          </div>
+          <p class="qr-hint" id="qrHint"></p>
+        </div>
+        <div class="qr-print" id="qrPrintArea"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="adm-toasts" id="admToasts" aria-live="assertive"></div>
+
+  <script src="/assets/js/vendor/qrcode.js"></script>
+  <script src="/assets/js/pwa.js"></script>
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>

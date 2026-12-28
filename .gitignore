@@ -1,0 +1,20 @@
+# dépendances
+node_modules/
+
+# sortie de build (régénérée par `npm run build`)
+dist/
+
+# état local wrangler / D1 local
+.wrangler/
+.wrangler.state/
+
+# secrets locaux — ne jamais committer
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# divers
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

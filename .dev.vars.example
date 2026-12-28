@@ -1,0 +1,16 @@
+# Copiez ce fichier en `.dev.vars` pour le développement local (`npm run dev`).
+# `.dev.vars` est ignoré par git — n'y mettez jamais de vraies clés de production dans un dépôt public.
+
+ADMIN_PIN=1234
+
+# Paiement en ligne : laissez "demo" tant que vous n'avez pas de clés marchandes.
+PAYMENT_MODE=demo
+
+# Wave (production live uniquement)
+# WAVE_API_KEY=
+# WAVE_WEBHOOK_SECRET=
+
+# Orange Money Sénégal (production live uniquement)
+# OM_CONSUMER_KEY=
+# OM_CONSUMER_SECRET=
+# OM_MERCHANT_KEY=

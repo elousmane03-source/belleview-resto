@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#18130f">
+  <title>Suivi de commande — BelleView Resto</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BelleView">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body class="page-simple" data-page="track">
+  <header class="topbar topbar--solid" id="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/" aria-label="BelleView Resto — retour à la carte" data-i18n-aria="a11y.menuHome">
+        <span class="brand-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="4" fill="#3a2406"/><path d="M4 16c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0M6.5 19.5c1.6-1.1 3.1-1.1 4.7 0s3.1 1.1 4.7 0" stroke="#3a2406" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="brand-word">Belle<em>View</em></span>
+        <span class="brand-tag">Resto</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Langue de la page" data-i18n-aria="lang.group">
+          <button class="lang-opt is-active" type="button" data-lang="fr" aria-pressed="true" lang="fr" aria-label="Français — langue actuelle">FR</button>
+          <button class="lang-opt" type="button" data-lang="en" aria-pressed="false" lang="en" aria-label="Passer en anglais">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="simple-main">
+    <div id="trackRoot" aria-live="polite">
+      <div class="tloading"><span class="spinner"></span><span data-i18n="merci.loading">Chargement de votre commande…</span></div>
+    </div>
+  </main>
+
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/track.js"></script>
+  <script src="/assets/js/pwa.js"></script>
+</body>
+</html>

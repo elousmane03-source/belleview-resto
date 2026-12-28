@@ -1,0 +1,1243 @@
+{
+  "categories": [
+    {
+      "id": "petit-dejeuner",
+      "fr": {
+        "name": "Petit déjeuner",
+        "sub": "Pour bien commencer la journée"
+      },
+      "en": {
+        "name": "Breakfast",
+        "sub": "A gentle start to the day"
+      },
+      "note": {
+        "fr": "Formule à 6 000 F",
+        "en": "Set menu at 6,000 FCFA"
+      },
+      "items": [
+        {
+          "id": "formule-petit-dejeuner",
+          "price": 6000,
+          "signature": true,
+          "fr": {
+            "name": "Formule petit déjeuner",
+            "desc": "Omelette ou œuf sur le plat, saucisse fromage, café au lait ou thé, 1 viennoiserie au choix, pain de mie brioché, beurre et confiture, jus d’orange ou de pomme, coupe ou salade de fruits"
+          },
+          "en": {
+            "name": "Breakfast set menu",
+            "desc": "Omelette or fried egg, sausage & cheese, coffee with milk or tea, one pastry of your choice, brioche loaf, butter and jam, orange or apple juice, fruit cup or fruit salad"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entrees-froides",
+      "fr": {
+        "name": "Entrées froides",
+        "sub": "Salades et cocktails"
+      },
+      "en": {
+        "name": "Cold starters",
+        "sub": "Salads & seafood cocktails"
+      },
+      "items": [
+        {
+          "id": "salade-du-chef",
+          "price": 4000,
+          "fr": {
+            "name": "Salade du chef",
+            "desc": "Laitue, tomates, carottes râpées, œuf, lamelles de jambon et d’emmental"
+          },
+          "en": {
+            "name": "Chef’s salad",
+            "desc": "Lettuce, tomatoes, grated carrots, egg, ham and Emmental strips"
+          }
+        },
+        {
+          "id": "salade-cesar",
+          "price": 4500,
+          "fr": {
+            "name": "Salade César",
+            "desc": "Laitue, croûtons, poulet grillé, tomates cerises, parmesan"
+          },
+          "en": {
+            "name": "Caesar salad",
+            "desc": "Lettuce, croutons, grilled chicken, cherry tomatoes, parmesan"
+          }
+        },
+        {
+          "id": "salade-nicoise",
+          "price": 4000,
+          "fr": {
+            "name": "Salade niçoise",
+            "desc": "Laitue, tomate, concombre, œuf, pommes de terre, olives noires, anchois, poivrons, haricots verts, oignons"
+          },
+          "en": {
+            "name": "Niçoise salad",
+            "desc": "Lettuce, tomato, cucumber, egg, potatoes, black olives, anchovies, peppers, green beans, onions"
+          }
+        },
+        {
+          "id": "cocktail-crevettes-avocats",
+          "price": 5000,
+          "fr": {
+            "name": "Cocktail de crevettes aux avocats",
+            "desc": "Segments d’agrumes, pamplemousse, tomates cerises, sauce cocktail"
+          },
+          "en": {
+            "name": "Prawn & avocado cocktail",
+            "desc": "Citrus segments, grapefruit, cherry tomatoes, cocktail sauce"
+          }
+        },
+        {
+          "id": "salade-belleview",
+          "price": 5000,
+          "signature": true,
+          "fr": {
+            "name": "Salade Belleview",
+            "desc": "Laitue, maïs, crevettes, calamar, quartiers de pamplemousse et d’orange"
+          },
+          "en": {
+            "name": "Belleview salad",
+            "desc": "Lettuce, sweetcorn, prawns, squid, grapefruit and orange segments"
+          }
+        },
+        {
+          "id": "salade-casamançaise",
+          "price": 5000,
+          "fr": {
+            "name": "Salade casamançaise",
+            "desc": "Dés d’avocat, mangue, crevettes, concombre, tomates, pamplemousse, vinaigrette de maad passion"
+          },
+          "en": {
+            "name": "Casamance salad",
+            "desc": "Diced avocado, mango, prawns, cucumber, tomatoes, grapefruit, passion fruit dressing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entrees-chaudes-snacks",
+      "fr": {
+        "name": "Entrées chaudes & snacks",
+        "sub": "À partager ou pour une petite faim"
+      },
+      "en": {
+        "name": "Hot starters & snacks",
+        "sub": "To share, or for a light bite"
+      },
+      "items": [
+        {
+          "id": "crevettes-panees-chili",
+          "price": 4000,
+          "fr": {
+            "name": "Crevettes panées sauce chili",
+            "desc": ""
+          },
+          "en": {
+            "name": "Breaded prawns, chilli sauce",
+            "desc": ""
+          }
+        },
+        {
+          "id": "calamars-frits-tartare",
+          "price": 4000,
+          "fr": {
+            "name": "Calamars frits sauce tartare",
+            "desc": ""
+          },
+          "en": {
+            "name": "Fried squid, tartar sauce",
+            "desc": ""
+          }
+        },
+        {
+          "id": "nems-poulet-crevettes",
+          "price": 4000,
+          "fr": {
+            "name": "Nems poulet crevettes",
+            "desc": ""
+          },
+          "en": {
+            "name": "Chicken & prawn nems",
+            "desc": ""
+          }
+        },
+        {
+          "id": "beignets-crevettes",
+          "price": 5000,
+          "fr": {
+            "name": "Beignets de crevettes",
+            "desc": "5 pièces"
+          },
+          "en": {
+            "name": "Prawn fritters",
+            "desc": "5 pieces"
+          }
+        },
+        {
+          "id": "wrap-jambon-fromage",
+          "price": 4000,
+          "fr": {
+            "name": "Wrap jambon fromage",
+            "desc": ""
+          },
+          "en": {
+            "name": "Ham & cheese wrap",
+            "desc": ""
+          }
+        },
+        {
+          "id": "wrap-poulet-grille",
+          "price": 4500,
+          "fr": {
+            "name": "Wrap poulet grillé",
+            "desc": ""
+          },
+          "en": {
+            "name": "Grilled chicken wrap",
+            "desc": ""
+          }
+        },
+        {
+          "id": "wrap-saumon-avocat",
+          "price": 5500,
+          "fr": {
+            "name": "Wrap saumon avocat",
+            "desc": ""
+          },
+          "en": {
+            "name": "Salmon & avocado wrap",
+            "desc": ""
+          }
+        },
+        {
+          "id": "panini-poulet",
+          "price": 4000,
+          "fr": {
+            "name": "Panini poulet",
+            "desc": ""
+          },
+          "en": {
+            "name": "Chicken panini",
+            "desc": ""
+          }
+        },
+        {
+          "id": "hamburger",
+          "price": 4000,
+          "photo": "dish-burger",
+          "fr": {
+            "name": "Hamburger",
+            "desc": ""
+          },
+          "en": {
+            "name": "Hamburger",
+            "desc": ""
+          }
+        },
+        {
+          "id": "crepe-jambon-fromage",
+          "price": 3500,
+          "fr": {
+            "name": "Crêpe jambon fromage",
+            "desc": ""
+          },
+          "en": {
+            "name": "Ham & cheese crêpe",
+            "desc": ""
+          }
+        },
+        {
+          "id": "crepe-viande-hachee",
+          "price": 3500,
+          "fr": {
+            "name": "Crêpe viande hachée",
+            "desc": ""
+          },
+          "en": {
+            "name": "Minced beef crêpe",
+            "desc": ""
+          }
+        },
+        {
+          "id": "crepe-beurre-sucre",
+          "price": 4000,
+          "veg": true,
+          "fr": {
+            "name": "Crêpe beurre sucre",
+            "desc": "Avec une boule de glace"
+          },
+          "en": {
+            "name": "Butter & sugar crêpe",
+            "desc": "With a scoop of ice cream"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pizzas",
+      "fr": {
+        "name": "Pizzas",
+        "sub": "Généreuses & fondantes"
+      },
+      "en": {
+        "name": "Pizzas",
+        "sub": "Generous & melting"
+      },
+      "items": [
+        {
+          "id": "pizza-belleview",
+          "price": 6000,
+          "signature": true,
+          "photo": "dish-pizza",
+          "fr": {
+            "name": "Pizza Belleview",
+            "desc": "Crevettes, calamars, moules, sauce tomate, mozzarella"
+          },
+          "en": {
+            "name": "Belleview pizza",
+            "desc": "Prawns, squid, mussels, tomato sauce, mozzarella"
+          }
+        },
+        {
+          "id": "pizza-reine",
+          "price": 5000,
+          "fr": {
+            "name": "Pizza reine",
+            "desc": ""
+          },
+          "en": {
+            "name": "Queen pizza",
+            "desc": ""
+          }
+        },
+        {
+          "id": "pizza-thon",
+          "price": 5000,
+          "fr": {
+            "name": "Pizza au thon",
+            "desc": "Sauce tomate, thon, oignons, olives, fromage"
+          },
+          "en": {
+            "name": "Tuna pizza",
+            "desc": "Tomato sauce, tuna, onions, olives, cheese"
+          }
+        },
+        {
+          "id": "pizza-margarita",
+          "price": 4500,
+          "veg": true,
+          "fr": {
+            "name": "Pizza margherita",
+            "desc": "Sauce tomate, olives, basilic, mozzarella"
+          },
+          "en": {
+            "name": "Margherita pizza",
+            "desc": "Tomato sauce, olives, basil, mozzarella"
+          }
+        },
+        {
+          "id": "pizza-saumon",
+          "price": 7000,
+          "fr": {
+            "name": "Pizza au saumon",
+            "desc": "Crème fraîche citronnée, saumon, aneth, oignons, câpres"
+          },
+          "en": {
+            "name": "Salmon pizza",
+            "desc": "Lemon cream, salmon, dill, onions, capers"
+          }
+        },
+        {
+          "id": "pizza-4-fromages",
+          "price": 5000,
+          "fr": {
+            "name": "Pizza 4 fromages",
+            "desc": ""
+          },
+          "en": {
+            "name": "Four-cheese pizza",
+            "desc": ""
+          }
+        },
+        {
+          "id": "pizza-vegetarienne",
+          "price": 6000,
+          "veg": true,
+          "fr": {
+            "name": "Pizza végétarienne",
+            "desc": "Oignons, tomates fraîches, courgettes, origan, fromage"
+          },
+          "en": {
+            "name": "Vegetarian pizza",
+            "desc": "Onions, fresh tomatoes, courgettes, oregano, cheese"
+          }
+        }
+      ]
+    },
+    {
+      "id": "poissons-crustaces",
+      "fr": {
+        "name": "Poissons & crustacés",
+        "sub": "Saveurs de l’Atlantique"
+      },
+      "en": {
+        "name": "Fish & shellfish",
+        "sub": "Flavours of the Atlantic"
+      },
+      "items": [
+        {
+          "id": "daurade-grillee",
+          "price": 9000,
+          "photo": "dish-fish",
+          "fr": {
+            "name": "Daurade grillée aux herbes",
+            "desc": ""
+          },
+          "en": {
+            "name": "Herb-grilled sea bream",
+            "desc": ""
+          }
+        },
+        {
+          "id": "thiof-grille",
+          "price": 11000,
+          "fr": {
+            "name": "Thiof grillé sauce créole",
+            "desc": ""
+          },
+          "en": {
+            "name": "Grilled thiof, Creole sauce",
+            "desc": ""
+          }
+        },
+        {
+          "id": "cameron-grillee",
+          "price": 15000,
+          "signature": true,
+          "photo": "dish-cameron",
+          "fr": {
+            "name": "Cameron grillée",
+            "desc": ""
+          },
+          "en": {
+            "name": "Grilled king prawns",
+            "desc": ""
+          }
+        },
+        {
+          "id": "sole-meuniere",
+          "price": 9000,
+          "fr": {
+            "name": "Sole meunière",
+            "desc": ""
+          },
+          "en": {
+            "name": "Sole meunière",
+            "desc": ""
+          }
+        },
+        {
+          "id": "brochettes-poisson-orientale",
+          "price": 8000,
+          "fr": {
+            "name": "Brochettes de poisson mariné à l’orientale",
+            "desc": ""
+          },
+          "en": {
+            "name": "Oriental-style marinated fish skewers",
+            "desc": ""
+          }
+        },
+        {
+          "id": "brochettes-gambas",
+          "price": 12000,
+          "fr": {
+            "name": "Brochettes de gambas grillées",
+            "desc": ""
+          },
+          "en": {
+            "name": "Grilled king prawn skewers",
+            "desc": ""
+          }
+        },
+        {
+          "id": "brochettes-mixtes-mer",
+          "price": 10000,
+          "fr": {
+            "name": "Brochettes mixtes de la mer",
+            "desc": "Lotte, calamar, crevettes"
+          },
+          "en": {
+            "name": "Mixed seafood skewers",
+            "desc": "Monkfish, squid, prawns"
+          }
+        },
+        {
+          "id": "poelee-fruits-de-mer",
+          "price": 12000,
+          "fr": {
+            "name": "Poêlée de fruits de mer à la provençale",
+            "desc": "Gambas, lotte, calamars, moules"
+          },
+          "en": {
+            "name": "Provençal seafood sauté",
+            "desc": "King prawns, monkfish, squid, mussels"
+          }
+        },
+        {
+          "id": "mix-grill-mer",
+          "price": 13500,
+          "fr": {
+            "name": "Mix grill de la mer",
+            "desc": "Gambas, moules, calamar, brochettes de lotte"
+          },
+          "en": {
+            "name": "Sea mixed grill",
+            "desc": "King prawns, mussels, squid, monkfish skewers"
+          }
+        },
+        {
+          "id": "langouste-grillee",
+          "price": 18000,
+          "fr": {
+            "name": "Langouste grillée sauce beurre citron",
+            "desc": ""
+          },
+          "en": {
+            "name": "Grilled lobster, lemon butter sauce",
+            "desc": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "viandes-grillades",
+      "fr": {
+        "name": "Viandes & grillades",
+        "sub": "Bœuf, volaille & agneau sur la braise"
+      },
+      "en": {
+        "name": "Meat & grills",
+        "sub": "Beef, poultry & lamb over the coals"
+      },
+      "items": [
+        {
+          "id": "cote-de-boeuf",
+          "price": 13000,
+          "fr": {
+            "name": "Côte de bœuf",
+            "desc": ""
+          },
+          "en": {
+            "name": "Rib of beef",
+            "desc": ""
+          }
+        },
+        {
+          "id": "brochettes-filet-boeuf",
+          "price": 10000,
+          "fr": {
+            "name": "Brochettes de filet de bœuf",
+            "desc": ""
+          },
+          "en": {
+            "name": "Beef fillet skewers",
+            "desc": ""
+          }
+        },
+        {
+          "id": "mix-grill-terre",
+          "price": 12500,
+          "signature": true,
+          "photo": "dish-mixgrill",
+          "fr": {
+            "name": "Mix grill terre",
+            "desc": "Côtelettes d’agneau, merguez, pilon, brochette de filet de bœuf"
+          },
+          "en": {
+            "name": "Land mixed grill",
+            "desc": "Lamb chops, merguez, chicken drumstick, beef fillet skewer"
+          }
+        },
+        {
+          "id": "filet-boeuf-grille",
+          "price": 12000,
+          "fr": {
+            "name": "Filet de bœuf grillé",
+            "desc": "Légumes croquants et pommes rissolées à l’ail"
+          },
+          "en": {
+            "name": "Grilled beef fillet",
+            "desc": "Crisp vegetables and garlic sautéed potatoes"
+          }
+        },
+        {
+          "id": "entrecote-boeuf",
+          "price": 12000,
+          "fr": {
+            "name": "Entrecôte de bœuf grillée beurre maître d’hôtel",
+            "desc": "Fagot de légumes et pommes sautées"
+          },
+          "en": {
+            "name": "Grilled rib-eye, maître d’hôtel butter",
+            "desc": "Vegetable bundle and sautéed potatoes"
+          }
+        },
+        {
+          "id": "pilons-poulet-diable",
+          "price": 7000,
+          "fr": {
+            "name": "Pilons de poulet rôtis sauce diable",
+            "desc": ""
+          },
+          "en": {
+            "name": "Roast chicken drumsticks, diable sauce",
+            "desc": ""
+          }
+        },
+        {
+          "id": "brochettes-poulet-basque",
+          "price": 8000,
+          "fr": {
+            "name": "Brochettes de poulet basque",
+            "desc": ""
+          },
+          "en": {
+            "name": "Basque chicken skewers",
+            "desc": ""
+          }
+        },
+        {
+          "id": "demi-poulet-marine",
+          "price": 9000,
+          "fr": {
+            "name": "Demi-poulet mariné grillé aux herbes",
+            "desc": ""
+          },
+          "en": {
+            "name": "Half herb-marinated grilled chicken",
+            "desc": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "plats-senegalais",
+      "fr": {
+        "name": "Plats sénégalais",
+        "sub": "Thiéboudienne, yassa, thiou — les plats du pays"
+      },
+      "en": {
+        "name": "Senegalese dishes",
+        "sub": "Thieboudienne, yassa, thiou — Senegal’s classics"
+      },
+      "items": [
+        {
+          "id": "thiou-cari-poulet",
+          "price": 6000,
+          "fr": {
+            "name": "Thiou cari poulet",
+            "desc": ""
+          },
+          "en": {
+            "name": "Thiou curry chicken",
+            "desc": ""
+          }
+        },
+        {
+          "id": "thieboudienne-rouge",
+          "price": 7000,
+          "signature": true,
+          "fr": {
+            "name": "Thiéboudienne rouge",
+            "desc": ""
+          },
+          "en": {
+            "name": "Red thieboudienne",
+            "desc": ""
+          }
+        },
+        {
+          "id": "yassa-poulet",
+          "price": 6000,
+          "photo": "dish-yassa",
+          "fr": {
+            "name": "Yassa poulet",
+            "desc": ""
+          },
+          "en": {
+            "name": "Yassa chicken",
+            "desc": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu-enfants",
+      "fr": {
+        "name": "Menu enfants",
+        "sub": "Petites faims, grands sourires"
+      },
+      "en": {
+        "name": "Kids’ menu",
+        "sub": "Small appetites, big smiles"
+      },
+      "items": [
+        {
+          "id": "mini-brochettes-poulet",
+          "price": 5000,
+          "fr": {
+            "name": "Mini brochettes de poulet (2)",
+            "desc": ""
+          },
+          "en": {
+            "name": "Mini chicken skewers (2)",
+            "desc": ""
+          }
+        },
+        {
+          "id": "hot-dog-frites",
+          "price": 3500,
+          "fr": {
+            "name": "Hot-dog frites",
+            "desc": ""
+          },
+          "en": {
+            "name": "Hot dog & fries",
+            "desc": ""
+          }
+        },
+        {
+          "id": "nuggets-barbecue",
+          "price": 4000,
+          "fr": {
+            "name": "Nuggets de poulet sauce barbecue",
+            "desc": ""
+          },
+          "en": {
+            "name": "Chicken nuggets, BBQ sauce",
+            "desc": ""
+          }
+        },
+        {
+          "id": "duo-merguez-pilon",
+          "price": 5500,
+          "fr": {
+            "name": "Duo de merguez et pilon de poulet grillé",
+            "desc": ""
+          },
+          "en": {
+            "name": "Merguez & grilled chicken drumstick duo",
+            "desc": ""
+          }
+        },
+        {
+          "id": "tenders-frites",
+          "price": 5000,
+          "fr": {
+            "name": "Tenders frites",
+            "desc": ""
+          },
+          "en": {
+            "name": "Chicken tenders & fries",
+            "desc": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "desserts-glaces",
+      "fr": {
+        "name": "Desserts & glaces",
+        "sub": "La note sucrée"
+      },
+      "en": {
+        "name": "Desserts & ice cream",
+        "sub": "The sweet finale"
+      },
+      "items": [
+        {
+          "id": "moelleux-chocolat",
+          "price": 4500,
+          "signature": true,
+          "fr": {
+            "name": "Moelleux au chocolat",
+            "desc": "Avec sa boule de glace"
+          },
+          "en": {
+            "name": "Warm chocolate fondant",
+            "desc": "With a scoop of ice cream"
+          }
+        },
+        {
+          "id": "mousse-chocolat",
+          "price": 3500,
+          "fr": {
+            "name": "Mousse au chocolat",
+            "desc": "Copeaux de chocolat et crème chantilly"
+          },
+          "en": {
+            "name": "Chocolate mousse",
+            "desc": "Chocolate shavings & whipped cream"
+          }
+        },
+        {
+          "id": "tiramisu",
+          "price": 4000,
+          "fr": {
+            "name": "Tiramisu",
+            "desc": "Oreo ou spéculoos"
+          },
+          "en": {
+            "name": "Tiramisu",
+            "desc": "Oreo or speculoos"
+          }
+        },
+        {
+          "id": "tarte-amandes",
+          "price": 3000,
+          "fr": {
+            "name": "Tarte aux amandes",
+            "desc": "Avec sa boule de glace"
+          },
+          "en": {
+            "name": "Almond tart",
+            "desc": "With a scoop of ice cream"
+          }
+        },
+        {
+          "id": "trio-glaces",
+          "price": 4500,
+          "veg": true,
+          "fr": {
+            "name": "Trio de glaces",
+            "desc": "3 boules au choix : vanille, chocolat, fraise, caramel, avec biscuits"
+          },
+          "en": {
+            "name": "Trio of ice creams",
+            "desc": "3 scoops of your choice: vanilla, chocolate, strawberry, caramel, with biscuits"
+          }
+        },
+        {
+          "id": "salade-fruits-frais",
+          "price": 3500,
+          "veg": true,
+          "fr": {
+            "name": "Salade de fruits frais",
+            "desc": ""
+          },
+          "en": {
+            "name": "Fresh fruit salad",
+            "desc": ""
+          }
+        },
+        {
+          "id": "assiette-fruits-saison",
+          "price": 4000,
+          "veg": true,
+          "fr": {
+            "name": "Assiette de fruits de saison",
+            "desc": ""
+          },
+          "en": {
+            "name": "Seasonal fruit platter",
+            "desc": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "cocktails",
+      "fr": {
+        "name": "Cocktails",
+        "sub": "Mojitos et cocktails frais"
+      },
+      "en": {
+        "name": "Cocktails",
+        "sub": "Mojitos & cool cocktails"
+      },
+      "items": [
+        {
+          "id": "mojito-classique",
+          "price": 4000,
+          "signature": true,
+          "photo": "drink-mojito",
+          "fr": {
+            "name": "Mojito classique",
+            "desc": ""
+          },
+          "en": {
+            "name": "Classic mojito",
+            "desc": ""
+          }
+        },
+        {
+          "id": "mojito-fraise",
+          "price": 4500,
+          "fr": {
+            "name": "Mojito fraise",
+            "desc": ""
+          },
+          "en": {
+            "name": "Strawberry mojito",
+            "desc": ""
+          }
+        },
+        {
+          "id": "mojito-passion",
+          "price": 5000,
+          "fr": {
+            "name": "Mojito passion",
+            "desc": ""
+          },
+          "en": {
+            "name": "Passion fruit mojito",
+            "desc": ""
+          }
+        },
+        {
+          "id": "cocktail-sunrise",
+          "price": 4500,
+          "signature": true,
+          "photo": "drink-sunrise",
+          "fr": {
+            "name": "Cocktail Sunrise",
+            "desc": "Grenadine, jus d’orange, sucre de canne"
+          },
+          "en": {
+            "name": "Sunrise cocktail",
+            "desc": "Grenadine, orange juice, cane sugar"
+          }
+        },
+        {
+          "id": "pina-colada",
+          "price": 4000,
+          "fr": {
+            "name": "Piña colada",
+            "desc": "Ananas, jus d’ananas, lait de coco"
+          },
+          "en": {
+            "name": "Piña colada",
+            "desc": "Pineapple, pineapple juice, coconut milk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "smoothies-milkshakes",
+      "fr": {
+        "name": "Smoothies & milk-shakes",
+        "sub": "Frais & onctueux"
+      },
+      "en": {
+        "name": "Smoothies & milkshakes",
+        "sub": "Fresh & creamy"
+      },
+      "items": [
+        {
+          "id": "smoothie-mangue-passion",
+          "price": 4500,
+          "veg": true,
+          "photo": "drink-mango",
+          "fr": {
+            "name": "Smoothie mangue passion",
+            "desc": ""
+          },
+          "en": {
+            "name": "Mango & passion fruit smoothie",
+            "desc": ""
+          }
+        },
+        {
+          "id": "smoothie-banane-fraise-orange",
+          "price": 4500,
+          "veg": true,
+          "fr": {
+            "name": "Smoothie banane fraise orange",
+            "desc": ""
+          },
+          "en": {
+            "name": "Banana, strawberry & orange smoothie",
+            "desc": ""
+          }
+        },
+        {
+          "id": "smoothie-melon-ananas-orange",
+          "price": 4500,
+          "veg": true,
+          "fr": {
+            "name": "Smoothie melon ananas orange",
+            "desc": ""
+          },
+          "en": {
+            "name": "Melon, pineapple & orange smoothie",
+            "desc": ""
+          }
+        },
+        {
+          "id": "milk-shake",
+          "price": 4000,
+          "veg": true,
+          "fr": {
+            "name": "Milk-shake",
+            "desc": "Vanille, chocolat ou fraise"
+          },
+          "en": {
+            "name": "Milkshake",
+            "desc": "Vanilla, chocolate or strawberry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "boissons-fraiches",
+      "fr": {
+        "name": "Boissons fraîches",
+        "sub": "Pour se rafraîchir"
+      },
+      "en": {
+        "name": "Cold drinks",
+        "sub": "To cool down"
+      },
+      "items": [
+        {
+          "id": "jus-bissap",
+          "price": 2000,
+          "photo": "drink-bissap",
+          "veg": true,
+          "fr": {
+            "name": "Jus de bissap",
+            "desc": ""
+          },
+          "en": {
+            "name": "Bissap juice",
+            "desc": ""
+          }
+        },
+        {
+          "id": "ditakh-pasteque",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Ditakh · Pastèque",
+            "desc": "Jus frais"
+          },
+          "en": {
+            "name": "Ditakh · Watermelon",
+            "desc": "Fresh juice"
+          }
+        },
+        {
+          "id": "bissap",
+          "price": 1500,
+          "veg": true,
+          "fr": {
+            "name": "Bissap",
+            "desc": ""
+          },
+          "en": {
+            "name": "Bissap",
+            "desc": ""
+          }
+        },
+        {
+          "id": "bouye",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Bouye",
+            "desc": ""
+          },
+          "en": {
+            "name": "Bouye",
+            "desc": ""
+          }
+        },
+        {
+          "id": "jus-orange-presse",
+          "price": 2500,
+          "veg": true,
+          "fr": {
+            "name": "Jus d’orange pressée",
+            "desc": ""
+          },
+          "en": {
+            "name": "Freshly squeezed orange juice",
+            "desc": ""
+          }
+        },
+        {
+          "id": "jus-ananas",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Jus d’ananas",
+            "desc": ""
+          },
+          "en": {
+            "name": "Pineapple juice",
+            "desc": ""
+          }
+        },
+        {
+          "id": "jus-pomme",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Jus de pomme",
+            "desc": ""
+          },
+          "en": {
+            "name": "Apple juice",
+            "desc": ""
+          }
+        },
+        {
+          "id": "jus",
+          "price": 1000,
+          "veg": true,
+          "fr": {
+            "name": "Jus",
+            "desc": "Au choix"
+          },
+          "en": {
+            "name": "Juice",
+            "desc": "Of your choice"
+          }
+        },
+        {
+          "id": "bouteille-eau-gm",
+          "price": 1500,
+          "veg": true,
+          "fr": {
+            "name": "Bouteille d’eau GM",
+            "desc": ""
+          },
+          "en": {
+            "name": "Large bottled water",
+            "desc": ""
+          }
+        },
+        {
+          "id": "bouteille-eau-pm",
+          "price": 1500,
+          "veg": true,
+          "fr": {
+            "name": "Bouteille d’eau PM",
+            "desc": ""
+          },
+          "en": {
+            "name": "Small bottled water",
+            "desc": ""
+          }
+        },
+        {
+          "id": "eau-pm",
+          "price": 1000,
+          "veg": true,
+          "fr": {
+            "name": "Eau PM",
+            "desc": ""
+          },
+          "en": {
+            "name": "Small water",
+            "desc": ""
+          }
+        },
+        {
+          "id": "eau-gazeuse-gm",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Eau gazeuse GM",
+            "desc": ""
+          },
+          "en": {
+            "name": "Large sparkling water",
+            "desc": ""
+          }
+        },
+        {
+          "id": "perrier",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Perrier",
+            "desc": ""
+          },
+          "en": {
+            "name": "Perrier",
+            "desc": ""
+          }
+        },
+        {
+          "id": "schweppes-tonic",
+          "price": 2000,
+          "veg": true,
+          "fr": {
+            "name": "Schweppes tonic",
+            "desc": ""
+          },
+          "en": {
+            "name": "Schweppes tonic",
+            "desc": ""
+          }
+        },
+        {
+          "id": "biere-sans-alcool",
+          "price": 1000,
+          "veg": true,
+          "fr": {
+            "name": "Bière sans alcool",
+            "desc": ""
+          },
+          "en": {
+            "name": "Non-alcoholic beer",
+            "desc": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "boissons-chaudes",
+      "fr": {
+        "name": "Boissons chaudes",
+        "sub": "Café & infusions"
+      },
+      "en": {
+        "name": "Hot drinks",
+        "sub": "Coffee & infusions"
+      },
+      "items": [
+        {
+          "id": "cafe-gourmand",
+          "price": 2500,
+          "veg": true,
+          "fr": {
+            "name": "Café gourmand",
+            "desc": "Cappuccino et biscuits langue de chat"
+          },
+          "en": {
+            "name": "Gourmet coffee",
+            "desc": "Cappuccino & langue de chat biscuits"
+          }
+        },
+        {
+          "id": "the-tisane",
+          "price": 1500,
+          "veg": true,
+          "fr": {
+            "name": "Thé ou tisane",
+            "desc": "Au choix"
+          },
+          "en": {
+            "name": "Tea or herbal tea",
+            "desc": "Your choice"
+          }
+        }
+      ]
+    }
+  ]
+}
