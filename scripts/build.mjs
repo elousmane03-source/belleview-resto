@@ -171,6 +171,45 @@ function renderMenu() {
   ).join('');
 }
 
+/* Sélection « signatures » : mêmes plats réels et même balisage que renderSigs() dans app.js (FR). */
+const SIG_CARDS = ['pizza-belleview', 'cameron-grillee', 'cocktail-sunrise', 'mix-grill-terre', 'mojito-classique'];
+const SIG_LIST = ['salade-belleview', 'thieboudienne-rouge', 'moelleux-chocolat'];
+const ALL_ITEMS = {};
+for (const c of menu.categories) for (const it of c.items) ALL_ITEMS[it.id] = { ...it, catRef: c };
+
+function sigAddBtn(it, cls) {
+  return '<button class="' + cls + '" type="button" data-add="' + esc(it.id) + '" aria-label="' + esc('Ajouter ' + it.fr.name + ' à ma commande') + '">' + ICON_PLUS + '</button>';
+}
+function sigCardHtml(id, idx) {
+  const it = ALL_ITEMS[id];
+  if (!it) return '';
+  const photo = it.photo ? '/assets/img/' + encodeURIComponent(it.photo) + '.webp' : '';
+  return '<article class="sig-card sig-card--' + (idx + 1) + '" data-sig-id="' + esc(id) + '">' +
+    (photo ? '<div class="sig-media"><img src="' + photo + '" alt="' + esc(it.fr.name) + '" width="600" height="600" loading="lazy" decoding="async"></div>' : '') +
+    '<div class="sig-body">' +
+      '<p class="sig-cat">' + esc(it.catRef.fr.name) + '</p>' +
+      '<h3 class="sig-name">' + esc(it.fr.name) + '</h3>' +
+      (it.fr.desc ? '<p class="sig-desc">' + esc(it.fr.desc) + '</p>' : '') +
+      '<div class="sig-foot"><span class="sig-price">' + esc(moneyFr(it.price)) + '</span>' + sigAddBtn(it, 'sig-add') + '</div>' +
+    '</div>' +
+  '</article>';
+}
+function sigRowHtml(id) {
+  const it = ALL_ITEMS[id];
+  if (!it) return '';
+  return '<li class="sig-li" data-sig-id="' + esc(id) + '">' +
+    '<div class="sig-li-main">' +
+      '<p class="sig-cat">' + esc(it.catRef.fr.name) + '</p>' +
+      '<div class="sig-top"><h3 class="sig-name">' + esc(it.fr.name) + '</h3><span class="item-dots" aria-hidden="true"></span><span class="sig-price">' + esc(moneyFr(it.price)) + '</span></div>' +
+      (it.fr.desc ? '<p class="sig-desc">' + esc(it.fr.desc) + '</p>' : '') +
+    '</div>' +
+    sigAddBtn(it, 'sig-add sig-add--line') +
+  '</li>';
+}
+function renderSigs() {
+  return SIG_CARDS.map(sigCardHtml).join('') + '<div class="sig-listwrap"><ul class="sig-list">' + SIG_LIST.map(sigRowHtml).join('') + '</ul></div>';
+}
+
 function jsonLd() {
   const ld = {
     '@context': 'https://schema.org',
@@ -220,6 +259,7 @@ function jsonLd() {
 
 const indexTpl = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
 const PRERENDER = renderMenu();
+const PRERENDER_SIGS = renderSigs();
 const JSONLD = jsonLd();
 
 function menuPage(table) {
@@ -238,6 +278,7 @@ function menuPage(table) {
     JSONLD,
     TABLE: table ? String(table) : '',
     PRERENDER,
+    SIGS: PRERENDER_SIGS,
     YEAR: String(YEAR),
   });
 }

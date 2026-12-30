@@ -79,6 +79,13 @@ PAYMENT_MODE=demo
 
 Tous les articles de la carte ont un prix et sont commandables. Le mécanisme « Prix à confirmer » reste disponible si un article est ajouté avec `price: null` (affiché mais non commandable).
 
+**Mise en page éditoriale de la carte** (inspirée du concept Pinterest « ROSSO », avec uniquement les vrais plats, prix, descriptions et photos du site) :
+- héros sombre pleine largeur (headline Playfair, CTA « Voir la carte », pastille de table, pilules horaires/paiement) avec la vraie photo de la Pizza Belleview qui déborde sur la section crème suivante ; l'affiche BelleView reste l'image de fond floutée du héros (et son `alt` bilingue) ;
+- section crème « Les signatures » : sélection de 8 plats/boissons réels (`SIG_CARDS` + `SIG_LIST` dans `app.js` et `scripts/build.mjs`), avec boutons « + Ajouter » reliés au même panier que la carte ;
+- carte complète, barre d'outils collante et recherche inchangées (`#menuRoot`, 13 sections, 85 articles) ;
+- bande finale sombre « Bon appétit. » avec la photo de la daurade grillée avant le pied de page.
+Les blocs éditoriaux n'utilisent ni la classe `menu-sec` ni `.item` : ils ne comptent pas dans les filtres et la recherche. Apparition au défilement en CSS/IntersectionObserver, désactivée avec `prefers-reduced-motion`.
+
 ### Installer sur l’écran d’accueil (PWA)
 
 Deux applications installables, servies par le même site :
@@ -288,7 +295,8 @@ Règles :
 - Un `price` nul/non entier n'entre pas dans `catalog.js` → le serveur refuserait la commande (`invalid_item`).
 - Les commandes déjà passées gardent le nom et le prix **figés** au moment de l'achat (`order_items`).
 - `photo` = nom de fichier sans extension dans `src/assets/img/` (`.webp`) ; `npm run images` régénère les images à partir des sources.
-- L'affiche du héros de la carte est `src/assets/img/hero-flyer-bg.webp` (+ `hero-flyer-bg-sm.webp`), générée depuis `../assets/site/site_flyer.jpg` : c'est l'image de fond derrière le texte du héros, recadrée juste avant « Évadez-vous au rythme des vagues » (le bas de l'affiche n'est pas repris).
+- L'affiche du héros de la carte est `src/assets/img/hero-flyer-bg.webp` (+ `hero-flyer-bg-sm.webp`), générée depuis `../assets/site/site_flyer.jpg` : c'est l'image de fond derrière le texte du héros, recadrée juste avant « Évadez-vous au rythme des vagues » (le bas de l'affiche n'est pas repris). Dans la mise en page éditoriale, elle est floutée et assombrie pour servir de matière chaude au fond bordeaux du héros ; son `alt` bilingue (`hero.flyerAlt`) et le préchargement restent en place.
+- Les photos de plats utilisées dans le héros et la bande finale sont de vraies photos de la carte (`dish-pizza.webp`, `dish-fish.webp`) ; les cartes « signatures » reprennent le champ `photo` des articles concernés.
 
 ---
 

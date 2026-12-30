@@ -12,7 +12,9 @@
   var LS_LANG = 'bv_lang_v1';
 
   var ITEMS = {};
+  var CAT_BY_ID = {};
   CATS.forEach(function (c) {
+    CAT_BY_ID[c.id] = c;
     c.items.forEach(function (it) {
       ITEMS[it.id] = Object.assign({}, it, { cat: c.id });
     });
@@ -156,6 +158,70 @@
     applyFilter();
   }
 
+  /* ---------------- Signatures (sélection éditoriale, uniquement des plats réels de la carte) ---------------- */
+  var SIG_CARDS = ['pizza-belleview', 'cameron-grillee', 'cocktail-sunrise', 'mix-grill-terre', 'mojito-classique'];
+  var SIG_LIST = ['salade-belleview', 'thieboudienne-rouge', 'moelleux-chocolat'];
+
+  function sigAddBtn(it, cls) {
+    return '<button class="' + cls + '" type="button" data-add="' + esc(it.id) + '" aria-label="' + esc(t('item.addAria', { name: itemName(it) })) + '">' + ICON.plus + '</button>';
+  }
+
+  function sigCardHtml(id, idx) {
+    var it = ITEMS[id];
+    if (!it) return '';
+    var cat = CAT_BY_ID[it.cat];
+    var tr = it[state.lang];
+    var photo = it.photo ? '/assets/img/' + encodeURIComponent(it.photo) + '.webp' : '';
+    return '<article class="sig-card sig-card--' + (idx + 1) + '" data-sig-id="' + esc(id) + '">' +
+      (photo ? '<div class="sig-media"><img src="' + photo + '" alt="' + esc(tr.name) + '" width="600" height="600" loading="lazy" decoding="async"></div>' : '') +
+      '<div class="sig-body">' +
+        (cat ? '<p class="sig-cat">' + esc(cat[state.lang].name) + '</p>' : '') +
+        '<h3 class="sig-name">' + esc(tr.name) + '</h3>' +
+        (tr.desc ? '<p class="sig-desc">' + esc(tr.desc) + '</p>' : '') +
+        '<div class="sig-foot"><span class="sig-price">' + esc(money(it.price)) + '</span>' + sigAddBtn(it, 'sig-add') + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function sigRowHtml(id) {
+    var it = ITEMS[id];
+    if (!it) return '';
+    var cat = CAT_BY_ID[it.cat];
+    var tr = it[state.lang];
+    return '<li class="sig-li" data-sig-id="' + esc(id) + '">' +
+      '<div class="sig-li-main">' +
+        (cat ? '<p class="sig-cat">' + esc(cat[state.lang].name) + '</p>' : '') +
+        '<div class="sig-top"><h3 class="sig-name">' + esc(tr.name) + '</h3><span class="item-dots" aria-hidden="true"></span><span class="sig-price">' + esc(money(it.price)) + '</span></div>' +
+        (tr.desc ? '<p class="sig-desc">' + esc(tr.desc) + '</p>' : '') +
+      '</div>' +
+      sigAddBtn(it, 'sig-add sig-add--line') +
+    '</li>';
+  }
+
+  function renderSigs() {
+    var root = $('#sigRoot');
+    if (!root) return;
+    root.innerHTML = SIG_CARDS.map(sigCardHtml).join('') +
+      '<div class="sig-listwrap"><ul class="sig-list">' + SIG_LIST.map(sigRowHtml).join('') + '</ul></div>';
+    setupReveal();
+  }
+
+  // Apparition douce des blocs éditoriaux au défilement (jamais sur la carte ni la barre d’outils).
+  var revealIO = null;
+  function setupReveal() {
+    var els = $$('.sig-card, .sig-listwrap, .sigs-head, .finale-in');
+    if (!els.length) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('has-reveal');
+    if (!revealIO) {
+      revealIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); revealIO.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    }
+    els.forEach(function (el) { if (!el.classList.contains('is-in')) revealIO.observe(el); });
+  }
+
   function renderChips() {
     var wrap = $('#chips');
     if (!wrap) return;
@@ -273,7 +339,15 @@
     if (r.top >= offset - 4 && r.bottom <= vh - 24 && r.top <= vh * 0.6) return;
     var y = Math.max(0, window.scrollY + r.top - offset);
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, y); }
+    // Longue distance (recherche depuis le haut de la page) : on saute directement au résultat,
+    // le défilement fluide natif serait trop long et saccadé au-dessus du héros et des signatures.
+    // Courte distance : défilement fluide.
+    if (reduce || Math.abs(y - window.scrollY) > (window.innerHeight || 800) * 1.2) {
+      try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+      catch (e) { window.scrollTo(0, y); }
+      return;
+    }
+    try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
   }
 
   // Le plat tapé « sort » directement sous la barre de recherche, sans avoir à parcourir tout le menu.
@@ -591,7 +665,7 @@
       if ((next !== 'fr' && next !== 'en') || next === state.lang) return;
       state.lang = next;
       store(LS_LANG, state.lang);
-      applyI18n(); renderChips(); renderMenu(); renderFab();
+      applyI18n(); renderChips(); renderMenu(); renderSigs(); renderFab();
       if (drawer.classList.contains('is-open')) renderDrawer();
     });
 
@@ -621,6 +695,19 @@
       state.filter.q = ''; applyFilter();
     });
 
+    // Liens « Voir la carte » (héros, finale) : défilement fluide sur courte distance, saut direct au-delà.
+    $$('a[href="#carte"]:not(.skip)').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var c = $('#carte');
+        if (!c) return;
+        e.preventDefault();
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var dist = Math.abs(c.getBoundingClientRect().top);
+        var vh = window.innerHeight || 800;
+        c.scrollIntoView({ behavior: reduce || dist > vh * 3 ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+
     var chips = $('#chips');
     if (chips) chips.addEventListener('click', function (e) {
       var b = e.target.closest('[data-chip]');
@@ -629,9 +716,9 @@
       syncActiveChip(); applyFilter();
     });
 
-    var menuRoot = $('#menuRoot');
-    if (menuRoot) menuRoot.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-add]');
+    // Délégation globale : les boutons « + » de la carte comme ceux de la sélection signatures.
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-add]') : null;
       if (b) addToCart(b.getAttribute('data-add'), b);
     });
 
@@ -699,6 +786,7 @@
     applyI18n();
     renderChips();
     renderMenu();
+    renderSigs();
     renderFab();
     bindEvents();
     fetch('/api/config', { headers: { Accept: 'application/json' } })
