@@ -40,11 +40,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* Pas de défilement fluide global : le focus du champ de recherche ou un saut d'ancre doit être immédiat
    (un défilement fluide natif concurrent fausse la position d'arrivée). Le fluide est réservé au JS, sur courte distance. */
-html { -webkit-text-size-adjust: 100%; }
+/* Le filtrage/recherche masque des sections : on désactive le « scroll anchoring » du navigateur, qui recalculait
+   la position de défilement pendant l'animation et pouvait renvoyer la page en haut. */
+html { -webkit-text-size-adjust: 100%; overflow-anchor: none; }
 body {
   margin: 0; font-family: var(--sans); color: var(--ink); background: var(--cream);
   font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: hidden; overflow-anchor: none;
 }
 body.drawer-open { overflow: hidden; }
 img { display: block; max-width: 100%; }
@@ -138,15 +140,14 @@ button { cursor: pointer; }
 .hero-plate::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 240, 225, .14), inset 0 -40px 60px -30px rgba(0, 0, 0, .55); pointer-events: none; }
 .hero-plate img { width: 100%; height: 100%; object-fit: cover; }
 .hero-side { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-copy { animation: heroCopyIn .85s var(--ease) both; }
-  .hero-art { animation: heroArtIn 1s var(--ease) .12s both; }
-}
-@keyframes heroCopyIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes heroArtIn { from { opacity: 0; transform: translateY(26px) scale(.96); } to { opacity: 1; transform: none; } }
+/* Parallaxe de sortie du héros (activée par app.js : html.has-fx) : le texte file vers le haut, l’assiette s’attarde
+   et déborde davantage sur la section crème, comme l’image de pâtes de la référence. Mouvement réduit : rien ne bouge. */
+html.has-fx .hero-bg img { transform: translate3d(0, calc(var(--hp, 0) * 8%), 0) scale(1.4); }
+html.has-fx .hero-copy { transform: translate3d(0, calc(var(--hp, 0) * -46px), 0); opacity: calc(1 - var(--hp, 0) * .55); }
+html.has-fx .hero-art { transform: translate3d(calc(var(--hp, 0) * -3%), calc(var(--hp, 0) * var(--hero-lag, 54px)), 0) rotate(calc(var(--hp, 0) * 7deg)); }
 
 /* ---------- Signatures (sélection éditoriale : uniquement des plats réels de la carte) ---------- */
-.sigs { position: relative; z-index: 1; background: linear-gradient(180deg, #f7f0e4 0%, var(--cream) 42%); color: var(--ink); padding: 104px 0 14px; }
+.sigs { position: relative; z-index: 1; background: linear-gradient(180deg, #f7f0e4 0%, var(--cream) 42%); color: var(--ink); padding: 0 0 14px; }
 .kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 700 .66rem/1.2 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--terra-d); }
 .kicker::before { content: ''; width: 26px; height: 1.5px; border-radius: 2px; background: currentColor; flex: none; }
 .sigs-head { margin-bottom: 30px; }
@@ -186,9 +187,87 @@ button { cursor: pointer; }
 .sig-li .sig-price { font-size: 1.1rem; }
 .sig-li .sig-desc { margin-top: 3px; font-size: .82rem; }
 
+/* ---------- Ballet des signatures (scène au défilement, esprit « ingredient ballet » de la référence) ---------- */
+.ballet { position: relative; padding: 96px 0 30px; }
+.sig-wrap { padding-top: 34px; }
+.ballet-in { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.ballet .sigs-head { width: 100%; margin-bottom: 6px; }
+.ballet-cta { display: flex; margin-top: 24px; }
+.hero-cta--dark { background: var(--ink); color: #fff8ee; box-shadow: 0 22px 40px -20px rgba(60, 38, 16, .65); }
+.hero-cta--dark:hover { background: #000; color: #fff; box-shadow: 0 26px 44px -20px rgba(60, 38, 16, .7); }
+.ballet-visual { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.ballet-stage {
+  --bd: clamp(48px, 14vw, 92px);
+  position: relative; width: min(86vw, 350px, 52vh); aspect-ratio: 1; margin: 4px auto 0;
+  background: radial-gradient(closest-side, rgba(242, 179, 61, .2), rgba(242, 179, 61, 0) 74%);
+}
+.ballet-spine { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--terra); display: none; pointer-events: none; }
+.ballet-items { position: absolute; inset: 0; pointer-events: none; }
+.bal-item {
+  position: absolute; left: calc(50% + var(--px, 0%)); top: calc(50% + var(--py, 0%));
+  width: var(--bd); height: var(--bd); margin: 0;
+  transform: translate(-50%, -50%) scale(var(--s, 1)); opacity: var(--o, 1); z-index: var(--z, 1);
+}
+.bal-disc { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--linen); box-shadow: 0 18px 34px -16px rgba(60, 38, 16, .55), 0 0 0 1px rgba(24, 19, 15, .08), 0 0 0 6px rgba(255, 255, 255, .6); }
+.bal-item--center .bal-disc { box-shadow: 0 36px 64px -24px rgba(60, 38, 16, .65), 0 0 0 1px rgba(24, 19, 15, .1), 0 0 0 9px rgba(255, 255, 255, .65); }
+.bal-disc img { width: 100%; height: 100%; object-fit: cover; transform: rotate(var(--rot, 0deg)) scale(1.2); }
+/* Étiquettes (nom + prix réels) le long du S : couche dédiée au-dessus des assiettes, jamais masquées par une autre assiette.
+   Sur mobile, la légende sous la scène prend le relais. */
+.ballet-tags { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.bal-tag { display: none; }
+html.has-ballet .bal-tag {
+  display: flex; flex-direction: column; gap: 1px; position: absolute;
+  left: calc(50% + var(--px, 0%)); top: calc(50% + var(--py, 0%));
+  transform: translate(calc(var(--bd) * var(--s, 1) / 2 + 16px), -50%);
+  align-items: flex-start; text-align: left; width: max-content; max-width: 118px;
+  opacity: var(--lo, 0); pointer-events: none;
+}
+html.has-ballet .bal-tag::before { content: ''; position: absolute; right: 100%; top: 50%; width: 16px; height: 1px; background: rgba(24, 19, 15, .4); }
+html.has-ballet .bal-tag::after { content: ''; position: absolute; right: calc(100% + 14px); top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--terra); }
+html.has-ballet .bal-tag.is-left { transform: translate(calc(-100% - var(--bd) * var(--s, 1) / 2 - 16px), -50%); align-items: flex-end; text-align: right; }
+html.has-ballet .bal-tag.is-left::before { right: auto; left: 100%; }
+html.has-ballet .bal-tag.is-left::after { right: auto; left: calc(100% + 14px); }
+.bal-name { font: 700 .68rem/1.2 var(--sans); letter-spacing: .01em; color: var(--ink); }
+.bal-price { font: 700 .74rem/1.15 var(--serif); color: var(--terra-d); }
+html.has-ballet .bal-name, html.has-ballet .bal-price { background: rgba(251, 247, 239, .82); padding: 1px 6px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ballet-caption { width: 100%; margin: 12px 0 0; min-height: 1.3em; text-align: center; font: 700 .78rem/1.3 var(--sans); letter-spacing: .03em; color: var(--terra-d); }
+/* Disposition statique (sans JS ou mouvement réduit) : les assiettes entourent la Pizza Belleview. */
+.bal-item--center { --px: 0%; --py: 0%; --s: 1.72; --z: 9; }
+.bal-item:nth-child(2) { --px: 0%; --py: -31%; --s: .80; --z: 3; }
+.bal-item:nth-child(3) { --px: 26.58%; --py: -19.33%; --s: .84; --z: 3; }
+.bal-item:nth-child(4) { --px: 33.15%; --py: 6.9%; --s: .92; --z: 3; }
+.bal-item:nth-child(5) { --px: 14.75%; --py: 27.93%; --s: .99; --z: 4; }
+.bal-item:nth-child(6) { --px: -14.75%; --py: 27.93%; --s: .99; --z: 4; }
+.bal-item:nth-child(7) { --px: -33.15%; --py: 6.9%; --s: .92; --z: 3; }
+.bal-item:nth-child(8) { --px: -26.58%; --py: -19.33%; --s: .84; --z: 3; }
+.ballet-dots { display: none; }
+/* Avec JS et mouvement autorisé (html.has-ballet) : la scène se fige (sticky) le temps du ballet, puis la grille des signatures suit. */
+html.has-ballet .ballet { height: 330vh; padding: 0; }
+html.has-ballet .ballet-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; padding-top: var(--topbar-h); }
+html.has-ballet .ballet-visual { padding: 0 20px; }
+html.has-ballet .ballet-spine { display: block; opacity: calc(.6 * var(--spine-o, 1)); }
+html.has-ballet .ballet-caption { display: none; }
+@media (max-width: 1023px) {
+  html.has-ballet .ballet-caption { display: block; }
+  html.has-ballet .bal-tag { display: none; }
+}
+html.has-ballet .ballet.is-act3 .ballet-caption { display: block; }
+@media (max-height: 540px) {
+  html.has-ballet .ballet { height: auto; }
+  html.has-ballet .ballet-sticky { position: relative; height: auto; min-height: 100svh; overflow: visible; padding: 56px 0 28px; }
+  html.has-ballet .ballet-dots { display: none; }
+}
+html.has-ballet .ballet-cta { opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .55s var(--ease), transform .55s var(--ease); }
+html.has-ballet .ballet.is-act3 .ballet-cta { opacity: 1; transform: none; pointer-events: auto; }
+html.has-ballet .ballet-dots { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); z-index: 3; margin: 0; padding: 0; list-style: none; flex-direction: column; align-items: center; gap: 10px; }
+html.has-ballet .ballet-dots li { width: 7px; height: 7px; border-radius: 999px; background: rgba(24, 19, 15, .22); transition: height .35s var(--ease), background .35s; }
+html.has-ballet .ballet.is-act1 .ballet-dots li:nth-child(1),
+html.has-ballet .ballet.is-act2 .ballet-dots li:nth-child(2),
+html.has-ballet .ballet.is-act3 .ballet-dots li:nth-child(3) { height: 24px; background: var(--terra); }
+
 /* Apparition au défilement (activée par app.js ; sans JS ou avec mouvement réduit, tout reste visible). */
-.has-reveal .sigs-head, .has-reveal .sig-card, .has-reveal .sig-listwrap, .has-reveal .finale-in { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-.has-reveal .sigs-head.is-in, .has-reveal .sig-card.is-in, .has-reveal .sig-listwrap.is-in, .has-reveal .finale-in.is-in { opacity: 1; transform: none; }
+.has-reveal .sig-card, .has-reveal .sig-listwrap, .has-reveal .finale-in { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.has-reveal .sig-card.is-in, .has-reveal .sig-listwrap.is-in, .has-reveal .finale-in.is-in { opacity: 1; transform: none; }
 .has-reveal .sig-card--2 { transition-delay: .07s; }
 .has-reveal .sig-card--3 { transition-delay: .14s; }
 .has-reveal .sig-card--4 { transition-delay: .05s; }
@@ -211,6 +290,9 @@ main#carte { scroll-margin-top: var(--topbar-h); }
 .finale-title em { font-style: italic; font-weight: 500; color: var(--peach); }
 .finale-plate { margin: 30px 0 30px; width: min(72vw, 400px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #2a0f09; box-shadow: 0 44px 84px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 226, 200, .2), 0 0 0 12px rgba(255, 226, 200, .05); }
 .finale-plate img { width: 100%; height: 100%; object-fit: cover; }
+/* Parallaxe de la finale (html.has-fx) : l’assiette arrive de plus près et se pose pendant qu’on fait défiler. */
+html.has-fx .finale-plate { transform: translate3d(0, calc((var(--fp, .5) - .5) * -46px), 0); }
+html.has-fx .finale-plate img { transform: scale(calc(1.16 - var(--fp, .5) * .16)); }
 .btn-outline { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; border: 1.5px solid rgba(255, 240, 225, .55); color: #fff8ee; text-decoration: none; font: 700 .78rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s, transform .2s var(--ease); }
 .btn-outline:hover { background: #fbf7ef; color: var(--ink); border-color: #fbf7ef; transform: translateY(-1px); }
 .btn-outline svg { width: 15px; height: 15px; }
@@ -534,8 +616,9 @@ main#carte { scroll-margin-top: var(--topbar-h); }
   .hero { padding: calc(var(--topbar-h) + 64px) 0 48px; }
   .hero h1 { font-size: clamp(3.6rem, 8.4vw, 6.2rem); }
   .hero-lead { margin-top: 22px; }
-  .sigs { padding-top: 118px; }
-  .sigs-head { margin-bottom: 36px; }
+  .ballet { padding-top: 118px; }
+  .ballet-stage { width: min(70vw, 360px, 56vh); }
+  html.has-fx .hero-art { --hero-lag: 84px; }
   /* Tablette : grille 2 colonnes, la grande pizza en tête de grille avec les autres signatures. */
   .sig-card--1, .sig-listwrap { grid-column: auto; }
   .sig-listwrap { align-self: end; }
@@ -565,8 +648,9 @@ main#carte { scroll-margin-top: var(--topbar-h); }
   .hero h1 { font-size: clamp(4rem, 7.3vw, 6.6rem); }
   .hero-lead { font-size: 1.07rem; }
   .hero-art { width: min(100%, 470px); margin: 0 0 -150px auto; }
-  .sigs { padding-top: 132px; }
-  .sigs-head { margin-bottom: 44px; }
+  .ballet { padding-top: 150px; }
+  .sig-wrap { padding-top: 18px; }
+  html.has-fx .hero-art { --hero-lag: 104px; }
   .sig-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 46px 26px; align-items: start; }
   .sig-card--1 { grid-column: 1 / span 5; }
   .sig-card--1 .sig-media { aspect-ratio: 1 / 1; }
@@ -580,10 +664,22 @@ main#carte { scroll-margin-top: var(--topbar-h); }
   .finale { padding: 104px 0 116px; }
   .finale-plate { width: min(34vw, 440px); margin: 36px 0 38px; }
 }
+@media (min-width: 1024px) {
+  /* Ballet en deux colonnes (titre à gauche, scène à droite) et étiquettes le long du S : seulement quand la largeur
+     laisse assez de place de chaque côté de la scène. En dessous, la scène reste centrée avec sa légende. */
+  .ballet-in { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: 20px; }
+  .ballet .sigs-head { margin-bottom: 0; }
+  .ballet-stage { width: min(40vw, 500px, 62vh); margin: 0 auto; }
+  .ballet-visual { align-items: flex-start; }
+  html.has-ballet .ballet-caption { display: none; }
+  html.has-ballet .ballet.is-act3 .ballet-caption { display: block; }
+  html.has-ballet .bal-tag { display: flex; }
+}
 @media (min-width: 1100px) {
   .hero { padding: calc(var(--topbar-h) + 92px) 0 70px; }
   .hero-art { margin-bottom: -170px; }
-  .sigs { padding-top: 150px; }
+  .ballet-stage { width: min(38vw, 520px, 64vh); }
+  html.has-ballet .ballet-dots { display: flex; }
   .item { padding: 20px 0; }
   .cart-fab { transition: transform .2s var(--ease), background .2s; }
   .cart-fab:hover { background: #000; }

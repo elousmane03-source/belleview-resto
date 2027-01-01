@@ -206,10 +206,190 @@
     setupReveal();
   }
 
+  /* ---------------- Ballet des signatures (défilement scénarisé, uniquement de vrais plats et photos) ---------------- */
+  var BALLET_IDS = ['pizza-belleview', 'cameron-grillee', 'cocktail-sunrise', 'mix-grill-terre', 'daurade-grillee', 'mojito-classique', 'hamburger', 'smoothie-mangue-passion'];
+  var BAL = { el: null, stage: null, path: null, cap: null, items: [], tags: {}, len: 0, w: 0, on: false, bound: false, measure: true, lastCap: '', act: '' };
+  var BAL_SPIRAL_END = 0.54, BAL_MORPH_END = 0.82, BAL_SPEED = 1.05, RING_RX = 34, RING_RY = 31;
+
+  function balItemHtml(id) {
+    var it = ITEMS[id];
+    if (!it) return '';
+    var tr = it[state.lang];
+    var photo = it.photo ? '/assets/img/' + encodeURIComponent(it.photo) + '.webp' : '';
+    return '<div class="bal-item' + (id === BALLET_IDS[0] ? ' bal-item--center' : '') + '" data-bal="' + esc(id) + '">' +
+      '<div class="bal-disc">' + (photo ? '<img src="' + photo + '" alt="' + esc(tr.name) + '" width="600" height="600" loading="lazy" decoding="async">' : '') + '</div>' +
+    '</div>';
+  }
+  function balTagHtml(id) {
+    var it = ITEMS[id];
+    if (!it) return '';
+    var tr = it[state.lang];
+    return '<div class="bal-tag" data-bal="' + esc(id) + '"><span class="bal-name">' + esc(tr.name) + '</span><span class="bal-price">' + esc(money(it.price)) + '</span></div>';
+  }
+  function balCaptionText(id) { var it = ITEMS[id]; return it ? itemName(it) + ' · ' + money(it.price) : ''; }
+
+  function renderBallet() {
+    var root = $('#balletItems'), tags = $('#balletTags');
+    if (!root) return;
+    root.innerHTML = BALLET_IDS.map(balItemHtml).join('');
+    if (tags) tags.innerHTML = BALLET_IDS.map(balTagHtml).join('');
+    setupBallet();
+  }
+
+  function setupBallet() {
+    var el = $('#ballet');
+    if (!el) return;
+    BAL.el = el; BAL.stage = $('#balletStage'); BAL.path = $('#balletPath'); BAL.cap = $('#balletCaption');
+    BAL.items = $$('.bal-item', el).map(function (node) {
+      var id = node.getAttribute('data-bal');
+      return { id: id, node: node, center: id === BALLET_IDS[0] };
+    });
+    BAL.tags = {};
+    $$('.bal-tag', el).forEach(function (node) { BAL.tags[node.getAttribute('data-bal')] = node; });
+    if (BAL.cap) { BAL.cap.textContent = balCaptionText(BALLET_IDS[0]); BAL.lastCap = BAL.cap.textContent; }
+    if (!BAL.items.length || !motionOK() || !window.requestAnimationFrame || !BAL.path || !BAL.path.getTotalLength) return;
+    if (!BAL.bound) {
+      BAL.bound = true;
+      window.addEventListener('resize', function () { BAL.measure = true; scheduleFx(); });
+    }
+    document.documentElement.classList.add('has-ballet');
+    BAL.on = true;
+    BAL.measure = true;
+    scheduleFx();
+  }
+
+  function updateBallet(vh) {
+    var el = BAL.el, st = BAL.stage, path = BAL.path;
+    if (!el || !st || !path) return;
+    var w = st.clientWidth;
+    if (!w) return;
+    if (BAL.measure || w !== BAL.w) {
+      BAL.w = w; BAL.len = path.getTotalLength(); BAL.measure = false;
+      st.style.setProperty('--bd', Math.max(52, Math.min(98, w * 0.185)).toFixed(1) + 'px');
+    }
+    var top = el.getBoundingClientRect().top;
+    var span = Math.max(1, el.offsetHeight - vh);
+    var p = clamp01(-top / span);
+    var n = BAL.items.length, len = BAL.len;
+    var unit = 100 / 600; // 1 unité du viewBox 600×600 = 1/6 % de la largeur de la scène
+    var pA = Math.min(p, BAL_SPIRAL_END);
+    var t = p <= BAL_SPIRAL_END ? 0 : easeIO(clamp01((p - BAL_SPIRAL_END) / (BAL_MORPH_END - BAL_SPIRAL_END)));
+    var bestD = 9, bestId = BALLET_IDS[0];
+    for (var i = 0; i < n; i++) {
+      var it = BAL.items[i];
+      var u = frac(i / n + pA * BAL_SPEED);
+      var d = Math.abs(u - 0.5);
+      if (d < bestD) { bestD = d; bestId = it.id; }
+      var edge = smooth01(0, 0.09, u) * (1 - smooth01(0.91, 1, u));
+      var pt = path.getPointAtLength(len * Math.min(0.9999, u));
+      var sx = pt.x - 300, sy = pt.y - 300;
+      // Tangente de la courbe : légère rotation de la photo, comme un ingrédient qui tourne.
+      var pa = path.getPointAtLength(len * Math.max(0, u - 0.012));
+      var pb = path.getPointAtLength(len * Math.min(1, u + 0.012));
+      var rot = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI * 0.26;
+      // Sur le S : plus grand à droite (premier plan), plus petit à gauche, fondu aux extrémités.
+      var scaleS = (0.68 + 0.38 * (sx + 154) / 308) * (it.center ? 1.14 : 1) * (0.72 + 0.28 * edge);
+      var zS = 2 + Math.round((sx / 154 + 1) * 2) + (it.center ? 1 : 0);
+      var x, yp, s, o, lo, z;
+      // Étiquette seulement sur les flancs du S (jamais au croisement central, où elle toucherait l'assiette voisine).
+      var loS = edge * smooth01(64, 104, Math.abs(sx));
+      if (t <= 0) {
+        x = sx * unit; yp = sy * unit; s = scaleS; o = edge; z = zS; lo = loS;
+      } else {
+        var rx = 0, ry = 0, sr = 1.72, zr = 9;
+        if (!it.center) {
+          var a = (-90 + (i - 1) * 360 / 7) * Math.PI / 180;
+          rx = RING_RX * Math.cos(a); ry = RING_RY * Math.sin(a);
+          // Tourbillon : la cible pivote puis se pose, les assiettes s'envolent en spirale autour de la Pizza Belleview.
+          var sw = (1 - t) * 0.9;
+          var cx = rx * Math.cos(sw) - ry * Math.sin(sw);
+          var cy = rx * Math.sin(sw) + ry * Math.cos(sw);
+          rx = cx; ry = cy;
+          sr = 0.80 + 0.20 * (Math.sin(a) + 1) / 2;
+          zr = 2 + Math.round((Math.sin(a) + 1) * 1.5);
+        }
+        x = lerp(sx * unit, rx, t);
+        yp = lerp(sy * unit, ry, t) - Math.sin(Math.PI * t) * (it.center ? 2.4 : 1.2);
+        s = lerp(scaleS, sr, t) * (1 + Math.sin(Math.PI * t) * 0.07);
+        o = lerp(edge, 1, smooth01(0, 0.5, t));
+        z = Math.round(lerp(zS, zr, t));
+        lo = loS * (1 - smooth01(0, 0.14, t));
+        rot = rot * (1 - t);
+      }
+      var px = x.toFixed(3) + '%', py = yp.toFixed(3) + '%';
+      var ss = it.node.style;
+      ss.setProperty('--px', px);
+      ss.setProperty('--py', py);
+      ss.setProperty('--s', s.toFixed(3));
+      ss.setProperty('--o', o.toFixed(3));
+      ss.setProperty('--z', String(z));
+      ss.setProperty('--lo', lo.toFixed(3));
+      ss.setProperty('--rot', rot.toFixed(1) + 'deg');
+      if ((x < 0) !== it.node.classList.contains('is-left')) it.node.classList.toggle('is-left', x < 0);
+      // Étiquettes dans une couche au-dessus des assiettes : jamais masquées par une autre assiette.
+      var tag = BAL.tags[it.id];
+      if (tag) {
+        var ts = tag.style;
+        ts.setProperty('--px', px);
+        ts.setProperty('--py', py);
+        ts.setProperty('--s', s.toFixed(3));
+        ts.setProperty('--lo', lo.toFixed(3));
+        if ((x < 0) !== tag.classList.contains('is-left')) tag.classList.toggle('is-left', x < 0);
+      }
+    }
+    var act = p < BAL_SPIRAL_END - 0.03 ? '1' : p < BAL_MORPH_END - 0.04 ? '2' : '3';
+    if (act !== BAL.act) {
+      BAL.act = act;
+      el.setAttribute('data-act', act);
+      el.classList.toggle('is-act1', act === '1');
+      el.classList.toggle('is-act2', act === '2');
+      el.classList.toggle('is-act3', act === '3');
+    }
+    el.style.setProperty('--spine-o', (1 - smooth01(BAL_SPIRAL_END - 0.03, BAL_SPIRAL_END + 0.08, p)).toFixed(3));
+    if (BAL.cap) {
+      var txt = balCaptionText(act === '3' ? BALLET_IDS[0] : bestId);
+      if (txt !== BAL.lastCap) { BAL.lastCap = txt; BAL.cap.textContent = txt; }
+    }
+  }
+
+  /* ---------------- Animations liées au défilement (variables CSS --hp / --fp + ballet) ---------------- */
+  function motionOK() { return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function frac(v) { return v - Math.floor(v); }
+  function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function smooth01(a, b, v) { var t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+  var fxTicking = false;
+  function scheduleFx() {
+    if (fxTicking || !window.requestAnimationFrame) return;
+    fxTicking = true;
+    window.requestAnimationFrame(function () { fxTicking = false; runFx(); });
+  }
+  function setupFx() {
+    if (!motionOK() || !window.requestAnimationFrame || !window.addEventListener) return;
+    document.documentElement.classList.add('has-fx');
+    window.addEventListener('scroll', scheduleFx, { passive: true });
+    window.addEventListener('resize', scheduleFx);
+    window.addEventListener('load', scheduleFx);
+    scheduleFx();
+  }
+  function runFx() {
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (document.documentElement.classList.contains('has-fx')) {
+      var hero = $('.hero');
+      if (hero) hero.style.setProperty('--hp', clamp01(y / (hero.offsetHeight || vh)).toFixed(4));
+      var fin = $('.finale');
+      if (fin) { var fr = fin.getBoundingClientRect(); fin.style.setProperty('--fp', clamp01((vh - fr.top) / (vh + (fr.height || vh))).toFixed(4)); }
+    }
+    if (BAL.on) updateBallet(vh);
+  }
+
   // Apparition douce des blocs éditoriaux au défilement (jamais sur la carte ni la barre d’outils).
   var revealIO = null;
   function setupReveal() {
-    var els = $$('.sig-card, .sig-listwrap, .sigs-head, .finale-in');
+    var els = $$('.sig-card, .sig-listwrap, .finale-in');
     if (!els.length) return;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !('IntersectionObserver' in window)) return;
@@ -338,16 +518,10 @@
     // Déjà confortablement visible sous la barre : on ne bouge pas (évite les sauts pendant la frappe).
     if (r.top >= offset - 4 && r.bottom <= vh - 24 && r.top <= vh * 0.6) return;
     var y = Math.max(0, window.scrollY + r.top - offset);
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Longue distance (recherche depuis le haut de la page) : on saute directement au résultat,
-    // le défilement fluide natif serait trop long et saccadé au-dessus du héros et des signatures.
-    // Courte distance : défilement fluide.
-    if (reduce || Math.abs(y - window.scrollY) > (window.innerHeight || 800) * 1.2) {
-      try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
-      catch (e) { window.scrollTo(0, y); }
-      return;
-    }
-    try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
+    // Saut direct et immédiat : le résultat doit se retrouver tout de suite sous la barre. Pas d'animation de
+    // défilement ici : elle retarderait l'affichage et entrerait en conflit avec la frappe suivante ou le filtrage.
+    try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+    catch (e) { window.scrollTo(0, y); }
   }
 
   // Le plat tapé « sort » directement sous la barre de recherche, sans avoir à parcourir tout le menu.
@@ -665,7 +839,7 @@
       if ((next !== 'fr' && next !== 'en') || next === state.lang) return;
       state.lang = next;
       store(LS_LANG, state.lang);
-      applyI18n(); renderChips(); renderMenu(); renderSigs(); renderFab();
+      applyI18n(); renderChips(); renderMenu(); renderSigs(); renderBallet(); renderFab();
       if (drawer.classList.contains('is-open')) renderDrawer();
     });
 
@@ -787,8 +961,10 @@
     renderChips();
     renderMenu();
     renderSigs();
+    renderBallet();
     renderFab();
     bindEvents();
+    setupFx();
     fetch('/api/config', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (cfg) {

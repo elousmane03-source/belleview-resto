@@ -77,11 +77,29 @@
   </section>
 
   <section class="sigs" id="signatures" aria-labelledby="sigsTitle">
-    <div class="wrap">
-      <header class="sigs-head">
-        <p class="kicker" data-i18n="sigs.kicker">Brunch · Piscine · Plage</p>
-        <h2 class="sigs-title" id="sigsTitle" data-i18n-html="sigs.title">Les <em>signatures</em></h2>
-      </header>
+    <div class="ballet" id="ballet">
+      <div class="ballet-sticky">
+        <div class="ballet-in">
+          <header class="sigs-head ballet-head">
+            <p class="kicker" data-i18n="sigs.kicker">Brunch · Piscine · Plage</p>
+            <h2 class="sigs-title" id="sigsTitle" data-i18n-html="sigs.title">Les <em>signatures</em></h2>
+            <div class="ballet-cta">
+              <a class="hero-cta hero-cta--dark" href="#carte"><span data-i18n="hero.cta">Voir la carte</span><span class="hero-cta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+            </div>
+          </header>
+          <div class="ballet-visual">
+            <div class="ballet-stage" id="balletStage">
+              <svg class="ballet-spine" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path id="balletPath" d="M300 26 C 505 108 505 242 300 300 C 95 358 95 492 300 574" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 11"/></svg>
+              <div class="ballet-items" id="balletItems">%%BALLET%%</div>
+              <div class="ballet-tags" id="balletTags" aria-hidden="true">%%BALLET_TAGS%%</div>
+            </div>
+            <p class="ballet-caption" id="balletCaption">%%BALLET_CAPTION%%</p>
+          </div>
+        </div>
+        <ol class="ballet-dots" aria-hidden="true"><li></li><li></li><li></li></ol>
+      </div>
+    </div>
+    <div class="wrap sig-wrap">
       <div class="sig-grid" id="sigRoot">%%SIGS%%</div>
     </div>
   </section>

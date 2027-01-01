@@ -210,6 +210,25 @@ function renderSigs() {
   return SIG_CARDS.map(sigCardHtml).join('') + '<div class="sig-listwrap"><ul class="sig-list">' + SIG_LIST.map(sigRowHtml).join('') + '</ul></div>';
 }
 
+/* Ballet des signatures : mêmes plats réels et même balisage que renderBallet() dans app.js (FR). */
+const BALLET_IDS = ['pizza-belleview', 'cameron-grillee', 'cocktail-sunrise', 'mix-grill-terre', 'daurade-grillee', 'mojito-classique', 'hamburger', 'smoothie-mangue-passion'];
+function balItemHtml(id) {
+  const it = ALL_ITEMS[id];
+  if (!it) return '';
+  const photo = it.photo ? '/assets/img/' + encodeURIComponent(it.photo) + '.webp' : '';
+  return '<div class="bal-item' + (id === 'pizza-belleview' ? ' bal-item--center' : '') + '" data-bal="' + esc(id) + '">' +
+    '<div class="bal-disc">' + (photo ? '<img src="' + photo + '" alt="' + esc(it.fr.name) + '" width="600" height="600" loading="lazy" decoding="async">' : '') + '</div>' +
+  '</div>';
+}
+function balTagHtml(id) {
+  const it = ALL_ITEMS[id];
+  if (!it) return '';
+  return '<div class="bal-tag" data-bal="' + esc(id) + '"><span class="bal-name">' + esc(it.fr.name) + '</span><span class="bal-price">' + esc(moneyFr(it.price)) + '</span></div>';
+}
+const PRERENDER_BALLET = BALLET_IDS.map(balItemHtml).join('');
+const PRERENDER_BALLET_TAGS = BALLET_IDS.map(balTagHtml).join('');
+const PRERENDER_BALLET_CAPTION = esc(ALL_ITEMS[BALLET_IDS[0]].fr.name + ' · ' + moneyFr(ALL_ITEMS[BALLET_IDS[0]].price));
+
 function jsonLd() {
   const ld = {
     '@context': 'https://schema.org',
@@ -279,6 +298,9 @@ function menuPage(table) {
     TABLE: table ? String(table) : '',
     PRERENDER,
     SIGS: PRERENDER_SIGS,
+    BALLET: PRERENDER_BALLET,
+    BALLET_TAGS: PRERENDER_BALLET_TAGS,
+    BALLET_CAPTION: PRERENDER_BALLET_CAPTION,
     YEAR: String(YEAR),
   });
 }
